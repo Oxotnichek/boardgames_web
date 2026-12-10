@@ -22,7 +22,7 @@ class HomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Практика 2–3',
+                  'Практика 2–4',
                   style: textTheme.headlineMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -30,8 +30,8 @@ class HomeScreen extends StatelessWidget {
                 Text(
                   'Пять сущностей каталога: игры, дизайнеры, жанры, '
                   'издательства и участники клуба. Списки с поиском, '
-                  'фильтрами, пагинацией и формами создания/редактирования. '
-                  'Данные сохраняются локально (SharedPreferences).',
+                  'фильтрами, пагинацией и формами. Данные загружаются '
+                  'с REST API через Dio (mock-server на :8080).',
                   textAlign: TextAlign.center,
                   style: textTheme.bodyLarge,
                 ),

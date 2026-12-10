@@ -2,6 +2,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/api_exceptions.dart';
 import '../../models/publisher.dart';
 import '../../models/publisher_query.dart';
 import '../../repositories/board_game_repository.dart';
@@ -129,7 +130,6 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
   }
 
   Future<void> _confirmHardDelete(Publisher publisher) async {
-    if (!await _canDeletePublisher(publisher.id)) return;
     if (!mounted) return;
     final ok = await showDialog<bool>(
       context: context,
@@ -149,7 +149,19 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
       ),
     );
     if (ok == true && mounted) {
-      await context.read<PublisherListNotifier>().hardDelete(publisher.id);
+      try {
+        await context.read<PublisherListNotifier>().hardDelete(publisher.id);
+      } on ConflictException catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message)),
+        );
+      } on ApiException catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$e')),
+        );
+      }
     }
   }
 
