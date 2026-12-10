@@ -68,11 +68,16 @@ flutter build web --release --wasm \
 
 ## CI / CD
 
-Файл `.github/workflows/deploy.yml` (в репозитории): `format` → `analyze` → `test` → `build web` → Pages.
+Конфиг: `.github/workflows/deploy.yml` (локально) и копия для отчёта `docs/github-actions-deploy.yml`:
+`format` → `analyze` → `test` → `build web` → Pages.
 
-Сейчас сайт опубликован из ветки `gh-pages` (`404.html` = копия `index.html`, `--base-href /boardgames_web/`).
+Сайт: ветка `gh-pages` (`404.html` = `index.html`, `--base-href /boardgames_web/`).
 
-Чтобы Actions мог обновлять Pages сам, нужен push workflow с токеном scope `workflow`, затем в Settings → Pages выбрать **GitHub Actions**.
+Чтобы Actions работал на GitHub: `gh auth refresh -h github.com -s workflow` и `git push` (нужен scope `workflow`), затем Settings → Pages → **GitHub Actions**.
+
+## Отчёт ПР6
+
+`Практическая №6.docx` — титул, адаптив (скрины 360/768/1280/1920), сборка, размеры JS/Wasm, тесты, хостинг.
 
 ## Тесты и качество
 
