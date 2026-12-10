@@ -68,7 +68,11 @@ flutter build web --release --wasm \
 
 ## CI / CD
 
-`.github/workflows/deploy.yml` — на push в `main`: `format` → `analyze` → `test` → `build web` → GitHub Pages (`404.html` = копия `index.html`).
+Файл `.github/workflows/deploy.yml` (в репозитории): `format` → `analyze` → `test` → `build web` → Pages.
+
+Сейчас сайт опубликован из ветки `gh-pages` (`404.html` = копия `index.html`, `--base-href /boardgames_web/`).
+
+Чтобы Actions мог обновлять Pages сам, нужен push workflow с токеном scope `workflow`, затем в Settings → Pages выбрать **GitHub Actions**.
 
 ## Тесты и качество
 
