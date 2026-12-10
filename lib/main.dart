@@ -6,8 +6,10 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth/auth_api.dart';
+import 'auth/demo_auth_api.dart';
 import 'auth/permissions.dart';
 import 'core/api_client.dart';
+import 'core/config.dart';
 import 'repositories/api_board_game_repository.dart';
 import 'repositories/api_club_member_repository.dart';
 import 'repositories/api_designer_repository.dart';
@@ -17,6 +19,11 @@ import 'repositories/board_game_repository.dart';
 import 'repositories/club_member_repository.dart';
 import 'repositories/designer_repository.dart';
 import 'repositories/genre_repository.dart';
+import 'repositories/persistent_board_game_repository.dart';
+import 'repositories/persistent_club_member_repository.dart';
+import 'repositories/persistent_designer_repository.dart';
+import 'repositories/persistent_genre_repository.dart';
+import 'repositories/persistent_publisher_repository.dart';
 import 'repositories/publisher_repository.dart';
 import 'router.dart';
 import 'state/auth_notifier.dart';
@@ -35,6 +42,63 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final network = NetworkStatus();
   late AuthNotifier auth;
+  late AuthApi authApi;
+
+  if (demoMode) {
+    final demoAuth = DemoAuthApi();
+    authApi = demoAuth;
+    auth = AuthNotifier(prefs, authApi);
+    demoAuth.bindAccessToken(prefs.getString(AuthNotifier.accessTokenKey));
+    await auth.restore();
+
+    runApp(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthNotifier>.value(value: auth),
+          ChangeNotifierProvider<NetworkStatus>.value(value: network),
+          Provider<AuthApi>.value(value: authApi),
+          Provider<BoardGameRepository>(
+            create: (_) => PersistentBoardGameRepository(prefs),
+          ),
+          Provider<PublisherRepository>(
+            create: (_) => PersistentPublisherRepository(prefs),
+          ),
+          Provider<DesignerRepository>(
+            create: (_) => PersistentDesignerRepository(prefs),
+          ),
+          Provider<GenreRepository>(
+            create: (_) => PersistentGenreRepository(prefs),
+          ),
+          Provider<ClubMemberRepository>(
+            create: (_) => PersistentClubMemberRepository(prefs),
+          ),
+          ChangeNotifierProvider(
+            create: (context) =>
+                BoardGameListNotifier(context.read<BoardGameRepository>()),
+          ),
+          ChangeNotifierProvider(
+            create: (context) =>
+                PublisherListNotifier(context.read<PublisherRepository>()),
+          ),
+          ChangeNotifierProvider(
+            create: (context) =>
+                DesignerListNotifier(context.read<DesignerRepository>()),
+          ),
+          ChangeNotifierProvider(
+            create: (context) =>
+                GenreListNotifier(context.read<GenreRepository>()),
+          ),
+          ChangeNotifierProvider(
+            create: (context) =>
+                ClubMemberListNotifier(context.read<ClubMemberRepository>()),
+          ),
+        ],
+        child: BoardGamesApp(auth: auth, network: network),
+      ),
+    );
+    return;
+  }
+
   final dio = buildDio(
     tokenProvider: () => auth.accessToken,
     onUnauthorizedRefresh: () => auth.refreshTokens(),
@@ -44,7 +108,7 @@ Future<void> main() async {
     onConnectionLost: network.markOffline,
     onConnectionRestored: network.markOnline,
   );
-  final authApi = AuthApi(dio);
+  authApi = AuthApi(dio);
   auth = AuthNotifier(prefs, authApi);
   await auth.restore();
 
@@ -113,7 +177,9 @@ class _BoardGamesAppState extends State<BoardGamesApp> {
   @override
   void initState() {
     super.initState();
-    widget.network.onBecameOnline = _reloadLists;
+    if (!demoMode) {
+      widget.network.onBecameOnline = _reloadLists;
+    }
   }
 
   void _reloadLists() {
@@ -158,6 +224,9 @@ class _BoardGamesAppState extends State<BoardGamesApp> {
           ),
           routerConfig: _router,
           builder: (context, routed) {
+            if (demoMode) {
+              return routed ?? const SizedBox.shrink();
+            }
             return OfflineBanner(
               status: widget.network,
               child: routed ?? const SizedBox.shrink(),

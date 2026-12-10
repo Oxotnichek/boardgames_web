@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config.dart';
 import '../../state/auth_notifier.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -71,7 +72,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text('Вход', style: theme.textTheme.headlineSmall),
                     const SizedBox(height: 8),
                     Text(
-                      'Каталог настольных игр — вход',
+                      demoMode
+                          ? 'Демо на GitHub Pages: admin / Admin123!'
+                          : 'Каталог настольных игр — вход',
                       style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 20),

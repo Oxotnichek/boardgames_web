@@ -13,19 +13,41 @@ const VALID_ROLES = new Set(['member', 'staff', 'admin']);
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function parseArgs() {
-  const config = { port: 8080, origin: '*', ttl: 900 };
+  const envPort = Number.parseInt(process.env.PORT || '', 10);
+  const config = {
+    port: Number.isFinite(envPort) ? envPort : 8080,
+    origins: ['*'],
+    host: process.env.HOST || '0.0.0.0',
+    ttl: 900,
+  };
+  if (process.env.CORS_ORIGIN) {
+    config.origins = process.env.CORS_ORIGIN.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
   for (let i = 2; i < process.argv.length; i++) {
     const arg = process.argv[i];
     if (arg === '--port' && process.argv[i + 1]) {
       config.port = Number.parseInt(process.argv[++i], 10);
     } else if (arg === '--origin' && process.argv[i + 1]) {
-      config.origin = process.argv[++i];
+      config.origins = process.argv[++i]
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    } else if (arg === '--host' && process.argv[i + 1]) {
+      config.host = process.argv[++i];
     } else if (arg === '--ttl' && process.argv[i + 1]) {
       config.ttl = Number.parseInt(process.argv[++i], 10);
     } else if (arg.startsWith('--port=')) {
       config.port = Number.parseInt(arg.slice('--port='.length), 10);
     } else if (arg.startsWith('--origin=')) {
-      config.origin = arg.slice('--origin='.length);
+      config.origins = arg
+        .slice('--origin='.length)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    } else if (arg.startsWith('--host=')) {
+      config.host = arg.slice('--host='.length);
     } else if (arg.startsWith('--ttl=')) {
       config.ttl = Number.parseInt(arg.slice('--ttl='.length), 10);
     }
@@ -33,7 +55,21 @@ function parseArgs() {
   if (!Number.isFinite(config.ttl) || config.ttl < 1) {
     config.ttl = 900;
   }
+  if (!config.origins.length) {
+    config.origins = ['*'];
+  }
   return config;
+}
+
+function resolveCorsOrigin(req, allowedOrigins) {
+  const requestOrigin = req.headers.origin;
+  if (allowedOrigins.includes('*')) {
+    return requestOrigin || '*';
+  }
+  if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
+    return requestOrigin;
+  }
+  return allowedOrigins[0];
 }
 
 function loadSeed() {
@@ -741,7 +777,7 @@ function countActive(col) {
 }
 
 async function handleRequest(req, res, config) {
-  const origin = config.origin;
+  const origin = resolveCorsOrigin(req, config.origins);
   const method = req.method || 'GET';
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const pathname = url.pathname;
@@ -1114,12 +1150,17 @@ function startServer() {
   const server = http.createServer((req, res) => {
     handleRequest(req, res, config).catch((err) => {
       console.error(err);
-      send(res, 500, { message: 'Internal server error' }, config.origin);
+      send(
+        res,
+        500,
+        { message: 'Internal server error' },
+        resolveCorsOrigin(req, config.origins),
+      );
     });
   });
-  server.listen(config.port, '127.0.0.1', () => {
+  server.listen(config.port, config.host, () => {
     console.log(
-      `Board games mock API on http://127.0.0.1:${config.port} (CORS: ${config.origin}, access TTL: ${config.ttl}s)`,
+      `Board games mock API on http://${config.host}:${config.port} (CORS: ${config.origins.join(', ')}, access TTL: ${config.ttl}s)`,
     );
   });
 }

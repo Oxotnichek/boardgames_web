@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: boardgames-mock-api
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/__health
+    envVars:
+      - key: CORS_ORIGIN
+        value: https://oxotnichek.github.io,http://localhost:5555

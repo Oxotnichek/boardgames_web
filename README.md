@@ -4,7 +4,10 @@ Flutter Web: каталог, REST API (Dio), вход и роли, адапти�
 Mock API: `server/mock-server.js`.
 
 **Репозиторий:** https://github.com/Oxotnichek/boardgames_web  
-**Публикация:** https://oxotnichek.github.io/boardgames_web/
+**Публикация:** https://oxotnichek.github.io/boardgames_web/  
+
+На Pages сборка с `--dart-define=DEMO_MODE=true`: вход/каталог работают в браузере без HTTP API  
+(GitHub Pages = HTTPS и не может ходить на `localhost`). Локально — обычный mock-server.
 
 ## Запуск (разработка)
 
