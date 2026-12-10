@@ -29,6 +29,7 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
   bool _loading = true;
   bool _saving = false;
   bool _dirty = false;
+  String? _emailDuplicateError;
   Designer? _existing;
 
   bool get _isEdit => widget.designerId != null;
@@ -84,10 +85,14 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
     final email = _emailController.text.trim();
     if (await repo.emailExists(email, excludingId: _existing?.id)) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Такой E-mail уже зарегистрирован')),
+      setState(
+        () => _emailDuplicateError = 'Такой E-mail уже зарегистрирован',
       );
+      _formKey.currentState!.validate();
       return;
+    }
+    if (_emailDuplicateError != null) {
+      setState(() => _emailDuplicateError = null);
     }
     setState(() => _saving = true);
     try {
@@ -125,7 +130,7 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
   String? _emailValidator(String? value) {
     final formatError = emailFormat(value);
     if (formatError != null) return formatError;
-    return null;
+    return _emailDuplicateError;
   }
 
   @override
@@ -196,7 +201,12 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.emailAddress,
-              onChanged: (_) => _markDirty(),
+              onChanged: (_) {
+                if (_emailDuplicateError != null) {
+                  setState(() => _emailDuplicateError = null);
+                }
+                _markDirty();
+              },
               validator: _emailValidator,
               autovalidateMode: AutovalidateMode.onUserInteraction,
             ),

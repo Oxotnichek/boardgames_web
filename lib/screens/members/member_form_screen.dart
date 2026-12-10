@@ -30,6 +30,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
   bool _loading = true;
   bool _saving = false;
   bool _dirty = false;
+  String? _emailDuplicateError;
   ClubMember? _existing;
   DateTime _issuedAt = DateTime.now();
   DateTime _expiresAt = DateTime.now().add(const Duration(days: 365));
@@ -128,10 +129,14 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     final email = _emailController.text.trim();
     if (await repo.emailExists(email, excludingId: _existing?.id)) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Такой E-mail уже зарегистрирован')),
+      setState(
+        () => _emailDuplicateError = 'Такой E-mail уже зарегистрирован',
       );
+      _formKey.currentState!.validate();
       return;
+    }
+    if (_emailDuplicateError != null) {
+      setState(() => _emailDuplicateError = null);
     }
     setState(() => _saving = true);
     try {
@@ -224,8 +229,17 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.emailAddress,
-              onChanged: (_) => _markDirty(),
-              validator: (v) => emailFormat(v),
+              onChanged: (_) {
+                if (_emailDuplicateError != null) {
+                  setState(() => _emailDuplicateError = null);
+                }
+                _markDirty();
+              },
+              validator: (v) {
+                final base = emailFormat(v);
+                if (base != null) return base;
+                return _emailDuplicateError;
+              },
             ),
             const SizedBox(height: 16),
             TextFormField(

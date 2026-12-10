@@ -41,6 +41,7 @@ class _GameFormScreenState extends State<GameFormScreen> {
   bool _loading = true;
   bool _saving = false;
   bool _dirty = false;
+  String? _skuDuplicateError;
   BoardGame? _existing;
 
   List<Publisher> _publishers = [];
@@ -209,10 +210,12 @@ class _GameFormScreenState extends State<GameFormScreen> {
     final sku = _skuController.text.trim();
     if (await gamesRepo.skuExists(sku, excludingId: _existing?.id)) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Артикул (SKU) уже используется')),
-      );
+      setState(() => _skuDuplicateError = 'Артикул (SKU) уже используется');
+      _formKey.currentState!.validate();
       return;
+    }
+    if (_skuDuplicateError != null) {
+      setState(() => _skuDuplicateError = null);
     }
 
     setState(() => _saving = true);
@@ -299,8 +302,17 @@ class _GameFormScreenState extends State<GameFormScreen> {
                 labelText: 'Артикул (SKU)',
                 border: OutlineInputBorder(),
               ),
-              onChanged: (_) => _markDirty(),
-              validator: (v) => skuFormat(v),
+              onChanged: (_) {
+                if (_skuDuplicateError != null) {
+                  setState(() => _skuDuplicateError = null);
+                }
+                _markDirty();
+              },
+              validator: (v) {
+                final base = skuFormat(v);
+                if (base != null) return base;
+                return _skuDuplicateError;
+              },
             ),
             const SizedBox(height: 16),
             TextFormField(
