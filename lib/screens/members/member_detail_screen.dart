@@ -28,8 +28,7 @@ class MemberDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<ClubMemberRepository>();
-    final canEdit =
-        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
+    final canEdit = canUseCrudForms(context.watch<AuthNotifier>().user!.role);
 
     return AppShell(
       title: 'Карточка участника',
@@ -56,8 +55,7 @@ class MemberDetailScreen extends StatelessWidget {
           }
 
           final card = member.card;
-          final status =
-              _statusLabels[card.status] ?? card.status;
+          final status = _statusLabels[card.status] ?? card.status;
 
           return ListView(
             padding: const EdgeInsets.all(24),
@@ -99,8 +97,7 @@ class MemberDetailScreen extends StatelessWidget {
                   ),
                   if (canEdit)
                     FilledButton.tonal(
-                      onPressed: () =>
-                          context.go('/members/${member.id}/edit'),
+                      onPressed: () => context.go('/members/${member.id}/edit'),
                       child: const Text('Редактировать'),
                     ),
                 ],

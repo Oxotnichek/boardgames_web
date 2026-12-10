@@ -16,8 +16,7 @@ class DesignerDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<DesignerRepository>();
-    final canEdit =
-        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
+    final canEdit = canUseCrudForms(context.watch<AuthNotifier>().user!.role);
 
     return AppShell(
       title: 'Карточка дизайнера',

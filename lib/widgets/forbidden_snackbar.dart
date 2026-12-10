@@ -11,13 +11,11 @@ Future<void> runWithApiFeedback(
     await action();
   } on ForbiddenException catch (e) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(apiLoadErrorMessage(e))),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(apiLoadErrorMessage(e))));
   } on UnauthorizedException catch (e) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(apiLoadErrorMessage(e))),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(apiLoadErrorMessage(e))));
   }
 }

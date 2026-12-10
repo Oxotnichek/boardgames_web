@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth/auth_api.dart';
+import 'auth/permissions.dart';
 import 'core/api_client.dart';
 import 'repositories/api_board_game_repository.dart';
 import 'repositories/api_club_member_repository.dart';
@@ -23,6 +24,7 @@ import 'state/board_game_list_notifier.dart';
 import 'state/club_member_list_notifier.dart';
 import 'state/designer_list_notifier.dart';
 import 'state/genre_list_notifier.dart';
+import 'state/network_status.dart';
 import 'state/publisher_list_notifier.dart';
 import 'widgets/inactivity_watcher.dart';
 
@@ -31,6 +33,7 @@ Future<void> main() async {
   usePathUrlStrategy();
 
   final prefs = await SharedPreferences.getInstance();
+  final network = NetworkStatus();
   late AuthNotifier auth;
   final dio = buildDio(
     tokenProvider: () => auth.accessToken,
@@ -38,6 +41,8 @@ Future<void> main() async {
     onRefreshFailed: () {
       auth.logout();
     },
+    onConnectionLost: network.markOffline,
+    onConnectionRestored: network.markOnline,
   );
   final authApi = AuthApi(dio);
   auth = AuthNotifier(prefs, authApi);
@@ -47,6 +52,7 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AuthNotifier>.value(value: auth),
+        ChangeNotifierProvider<NetworkStatus>.value(value: network),
         Provider<Dio>.value(value: dio),
         Provider<AuthApi>.value(value: authApi),
         ProxyProvider<Dio, BoardGameRepository>(
@@ -85,15 +91,16 @@ Future<void> main() async {
               ClubMemberListNotifier(context.read<ClubMemberRepository>()),
         ),
       ],
-      child: BoardGamesApp(auth: auth),
+      child: BoardGamesApp(auth: auth, network: network),
     ),
   );
 }
 
 class BoardGamesApp extends StatefulWidget {
   final AuthNotifier auth;
+  final NetworkStatus network;
 
-  const BoardGamesApp({super.key, required this.auth});
+  const BoardGamesApp({super.key, required this.auth, required this.network});
 
   @override
   State<BoardGamesApp> createState() => _BoardGamesAppState();
@@ -102,6 +109,24 @@ class BoardGamesApp extends StatefulWidget {
 class _BoardGamesAppState extends State<BoardGamesApp> {
   late final GoRouter _router = buildRouter(widget.auth);
   bool _warnDialogOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.network.onBecameOnline = _reloadLists;
+  }
+
+  void _reloadLists() {
+    if (!mounted) return;
+    context.read<BoardGameListNotifier>().load();
+    context.read<PublisherListNotifier>().load();
+    context.read<DesignerListNotifier>().load();
+    context.read<GenreListNotifier>().load();
+    final role = widget.auth.user?.role;
+    if (role != null && canAccessMembers(role)) {
+      context.read<ClubMemberListNotifier>().load();
+    }
+  }
 
   Future<void> _onInactivityWarn() async {
     if (_warnDialogOpen || !mounted) return;
@@ -132,6 +157,12 @@ class _BoardGamesAppState extends State<BoardGamesApp> {
             useMaterial3: true,
           ),
           routerConfig: _router,
+          builder: (context, routed) {
+            return OfflineBanner(
+              status: widget.network,
+              child: routed ?? const SizedBox.shrink(),
+            );
+          },
         );
 
         if (auth.isAuthenticated) {
@@ -145,9 +176,7 @@ class _BoardGamesAppState extends State<BoardGamesApp> {
 
         if (auth.restoring) {
           child = const MaterialApp(
-            home: Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            ),
+            home: Scaffold(body: Center(child: CircularProgressIndicator())),
           );
         }
 

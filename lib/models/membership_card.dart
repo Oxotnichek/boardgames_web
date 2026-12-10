@@ -30,19 +30,19 @@ class MembershipCard {
   }
 
   Map<String, dynamic> toJson() => {
-        'number': number,
-        'issuedAt': issuedAt.toIso8601String(),
-        'expiresAt': expiresAt.toIso8601String(),
-        'status': status,
-      };
+    'number': number,
+    'issuedAt': issuedAt.toIso8601String(),
+    'expiresAt': expiresAt.toIso8601String(),
+    'status': status,
+  };
 
   factory MembershipCard.fromJson(Map<String, dynamic> json) {
     final now = DateTime.now();
     return MembershipCard(
       number: jsonString(json['number']),
       issuedAt: jsonDateTime(json['issuedAt']) ?? now,
-      expiresAt: jsonDateTime(json['expiresAt']) ??
-          now.add(const Duration(days: 365)),
+      expiresAt:
+          jsonDateTime(json['expiresAt']) ?? now.add(const Duration(days: 365)),
       status: _normalizeStatus(jsonString(json['status'], fallback: 'active')),
     );
   }

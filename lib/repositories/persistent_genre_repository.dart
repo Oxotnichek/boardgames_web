@@ -15,9 +15,9 @@ class PersistentGenreRepository implements GenreRepository {
   String? get migrationMessage => _store.lastMigrationMessage;
 
   PersistentGenreRepository(SharedPreferences prefs)
-      : _store = JsonListStore(prefs, 'genres_v1'),
-        _genres = [],
-        _nextId = 1 {
+    : _store = JsonListStore(prefs, 'genres_v1'),
+      _genres = [],
+      _nextId = 1 {
     final rows = _store.loadOrSeed(seedGenres.map((g) => g.toJson()).toList());
     _genres.addAll(rows.map(Genre.fromJson));
     _nextId = _maxId(_genres) + 1;
@@ -42,8 +42,9 @@ class PersistentGenreRepository implements GenreRepository {
 
     rows.sort((a, b) {
       final result = switch (q.sortField) {
-        'description' =>
-          a.description.toLowerCase().compareTo(b.description.toLowerCase()),
+        'description' => a.description.toLowerCase().compareTo(
+          b.description.toLowerCase(),
+        ),
         _ => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       };
       return q.sortAscending ? result : -result;
@@ -54,12 +55,7 @@ class PersistentGenreRepository implements GenreRepository {
     final to = (from + q.size) > total ? total : (from + q.size);
     final items = from >= total ? <Genre>[] : rows.sublist(from, to);
 
-    return PageResult(
-      items: items,
-      page: q.page,
-      size: q.size,
-      total: total,
-    );
+    return PageResult(items: items, page: q.page, size: q.size, total: total);
   }
 
   @override

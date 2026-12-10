@@ -15,11 +15,12 @@ class PersistentPublisherRepository implements PublisherRepository {
   String? get migrationMessage => _store.lastMigrationMessage;
 
   PersistentPublisherRepository(SharedPreferences prefs)
-      : _store = JsonListStore(prefs, 'publishers_v1'),
-        _publishers = [],
-        _nextId = 1 {
-    final rows =
-        _store.loadOrSeed(seedPublishers.map((p) => p.toJson()).toList());
+    : _store = JsonListStore(prefs, 'publishers_v1'),
+      _publishers = [],
+      _nextId = 1 {
+    final rows = _store.loadOrSeed(
+      seedPublishers.map((p) => p.toJson()).toList(),
+    );
     _publishers.addAll(rows.map(Publisher.fromJson));
     _nextId = _maxId(_publishers) + 1;
   }
@@ -28,8 +29,9 @@ class PersistentPublisherRepository implements PublisherRepository {
   Future<PageResult<Publisher>> find(PublisherQuery q) async {
     await Future.delayed(const Duration(milliseconds: 250));
 
-    var rows =
-        _publishers.where((p) => q.includeDeleted || !p.isDeleted).toList();
+    var rows = _publishers
+        .where((p) => q.includeDeleted || !p.isDeleted)
+        .toList();
 
     if (q.search.trim().isNotEmpty) {
       final needle = q.search.trim().toLowerCase();
@@ -68,12 +70,7 @@ class PersistentPublisherRepository implements PublisherRepository {
     final to = (from + q.size) > total ? total : (from + q.size);
     final items = from >= total ? <Publisher>[] : rows.sublist(from, to);
 
-    return PageResult(
-      items: items,
-      page: q.page,
-      size: q.size,
-      total: total,
-    );
+    return PageResult(items: items, page: q.page, size: q.size, total: total);
   }
 
   @override

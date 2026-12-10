@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/page_result.dart';
 
@@ -32,14 +32,16 @@ class PaginationBar extends StatelessWidget {
         ),
         IconButton(
           tooltip: 'Предыдущая',
-          onPressed:
-              result.hasPrevious ? () => onPageChanged(result.page - 1) : null,
+          onPressed: result.hasPrevious
+              ? () => onPageChanged(result.page - 1)
+              : null,
           icon: const Icon(Icons.chevron_left),
         ),
         IconButton(
           tooltip: 'Следующая',
-          onPressed:
-              result.hasNext ? () => onPageChanged(result.page + 1) : null,
+          onPressed: result.hasNext
+              ? () => onPageChanged(result.page + 1)
+              : null,
           icon: const Icon(Icons.chevron_right),
         ),
         IconButton(
@@ -52,13 +54,12 @@ class PaginationBar extends StatelessWidget {
         const SizedBox(width: 8),
         const Text('На странице:'),
         DropdownButton<int>(
-          value: sizeOptions.contains(result.size) ? result.size : sizeOptions.first,
+          value: sizeOptions.contains(result.size)
+              ? result.size
+              : sizeOptions.first,
           items: sizeOptions
               .map(
-                (size) => DropdownMenuItem(
-                  value: size,
-                  child: Text('$size'),
-                ),
+                (size) => DropdownMenuItem(value: size, child: Text('$size')),
               )
               .toList(),
           onChanged: (value) {

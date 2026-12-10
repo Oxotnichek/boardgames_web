@@ -77,22 +77,22 @@ class BoardGame {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'sku': sku,
-        'year': year,
-        'minPlayers': minPlayers,
-        'maxPlayers': maxPlayers,
-        'playTimeMinutes': playTimeMinutes,
-        'ageFrom': ageFrom,
-        'complexity': complexity,
-        'publisherId': publisherId,
-        'genreIds': genreIds,
-        'designerIds': designerIds,
-        'stockTotal': stockTotal,
-        'stockAvailable': stockAvailable,
-        if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'sku': sku,
+    'year': year,
+    'minPlayers': minPlayers,
+    'maxPlayers': maxPlayers,
+    'playTimeMinutes': playTimeMinutes,
+    'ageFrom': ageFrom,
+    'complexity': complexity,
+    'publisherId': publisherId,
+    'genreIds': genreIds,
+    'designerIds': designerIds,
+    'stockTotal': stockTotal,
+    'stockAvailable': stockAvailable,
+    if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
+  };
 
   factory BoardGame.fromJson(Map<String, dynamic> json) {
     return BoardGame(

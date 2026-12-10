@@ -46,7 +46,15 @@ class EntityFormScaffold extends StatelessWidget {
               key: formKey,
               child: ListView(
                 padding: const EdgeInsets.all(24),
-                children: [child],
+                children: [
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 640),
+                      child: child,
+                    ),
+                  ),
+                ],
               ),
             ),
     );

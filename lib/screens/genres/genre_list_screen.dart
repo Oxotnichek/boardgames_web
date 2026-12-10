@@ -8,6 +8,7 @@ import '../../state/genre_list_notifier.dart';
 import '../../state/load_status.dart';
 import '../../auth/permissions.dart';
 import '../../state/auth_notifier.dart';
+import '../../core/breakpoints.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/forbidden_snackbar.dart';
 import '../../widgets/debounced_search_field.dart';
@@ -62,10 +63,8 @@ class _GenreListScreenState extends State<GenreListScreen> {
         if (canRestore(role))
           IconButton(
             tooltip: 'Восстановить',
-            onPressed: () => runWithApiFeedback(
-              context,
-              () => notifier.restore(genre.id),
-            ),
+            onPressed: () =>
+                runWithApiFeedback(context, () => notifier.restore(genre.id)),
             icon: const Icon(Icons.restore),
           ),
         if (admin)
@@ -94,10 +93,8 @@ class _GenreListScreenState extends State<GenreListScreen> {
       if (canSoftDelete(role))
         IconButton(
           tooltip: 'Логическое удаление',
-          onPressed: () => runWithApiFeedback(
-            context,
-            () => notifier.softDelete(genre.id),
-          ),
+          onPressed: () =>
+              runWithApiFeedback(context, () => notifier.softDelete(genre.id)),
           icon: const Icon(Icons.delete_outline),
         ),
     ];
@@ -108,7 +105,7 @@ class _GenreListScreenState extends State<GenreListScreen> {
     final notifier = context.watch<GenreListNotifier>();
     final role = context.watch<AuthNotifier>().user!.role;
     final query = notifier.query;
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final showTable = useTableLayout(context);
 
     return AppShell(
       title: 'Жанры',
@@ -153,17 +150,17 @@ class _GenreListScreenState extends State<GenreListScreen> {
               notifier.result.items.isEmpty)
             EmptyStateView(onReset: () => _syncUrl(const GenreQuery()))
           else ...[
-            if (narrow)
+            if (!showTable)
               EntityCardList<Genre>(
                 items: notifier.result.items,
                 idOf: (g) => g.id,
                 selected: notifier.selected,
                 onToggleSelect: notifier.toggleSelection,
-                titleOf: (g) =>
-                    g.isDeleted ? '${g.name} (удалён)' : g.name,
+                titleOf: (g) => g.isDeleted ? '${g.name} (удалён)' : g.name,
                 subtitleOf: (g) => g.description,
                 trailing: _rowActions,
-                onOpen: (g) => () => context.go('/genres/${g.id}'),
+                onOpen: (g) =>
+                    () => context.go('/genres/${g.id}'),
               )
             else
               EntityTable<Genre>(
@@ -186,9 +183,8 @@ class _GenreListScreenState extends State<GenreListScreen> {
                   TableColumnSpec(
                     label: 'Название',
                     sortField: 'name',
-                    build: (g) => Text(
-                      g.isDeleted ? '${g.name} (удалён)' : g.name,
-                    ),
+                    build: (g) =>
+                        Text(g.isDeleted ? '${g.name} (удалён)' : g.name),
                   ),
                   TableColumnSpec(
                     label: 'Описание',

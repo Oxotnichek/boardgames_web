@@ -44,14 +44,14 @@ class Designer {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'firstName': firstName,
-        'lastName': lastName,
-        'country': country,
-        'email': email,
-        'bio': bio,
-        if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
-      };
+    'id': id,
+    'firstName': firstName,
+    'lastName': lastName,
+    'country': country,
+    'email': email,
+    'bio': bio,
+    if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
+  };
 
   factory Designer.fromJson(Map<String, dynamic> json) {
     return Designer(

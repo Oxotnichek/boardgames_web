@@ -7,15 +7,15 @@ Dio buildDio({
   String? Function()? tokenProvider,
   Future<bool> Function()? onUnauthorizedRefresh,
   VoidCallback? onRefreshFailed,
+  VoidCallback? onConnectionLost,
+  VoidCallback? onConnectionRestored,
 }) {
   final dio = Dio(
     BaseOptions(
       baseUrl: apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 15),
-      headers: const {
-        'Content-Type': 'application/json',
-      },
+      headers: const {'Content-Type': 'application/json'},
       validateStatus: (status) =>
           status != null && status >= 200 && status < 300,
     ),
@@ -42,6 +42,7 @@ Dio buildDio({
         handler.next(options);
       },
       onResponse: (response, handler) {
+        onConnectionRestored?.call();
         if (kDebugMode) {
           debugPrint(
             '[API] ${response.requestOptions.method} '
@@ -57,6 +58,13 @@ Dio buildDio({
             '[API] error: ${error.requestOptions.method} '
             '${error.requestOptions.uri} -> ${status ?? error.type}',
           );
+        }
+
+        if (error.type == DioExceptionType.connectionError ||
+            error.type == DioExceptionType.connectionTimeout ||
+            error.type == DioExceptionType.receiveTimeout ||
+            error.type == DioExceptionType.sendTimeout) {
+          onConnectionLost?.call();
         }
 
         final status = error.response?.statusCode;

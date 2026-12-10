@@ -45,14 +45,14 @@ class ClubMember {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'firstName': firstName,
-        'lastName': lastName,
-        'email': email,
-        'phone': phone,
-        'card': card.toJson(),
-        if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
-      };
+    'id': id,
+    'firstName': firstName,
+    'lastName': lastName,
+    'email': email,
+    'phone': phone,
+    'card': card.toJson(),
+    if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
+  };
 
   factory ClubMember.fromJson(Map<String, dynamic> json) {
     return ClubMember(

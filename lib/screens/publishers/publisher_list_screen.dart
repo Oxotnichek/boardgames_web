@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +10,7 @@ import '../../state/load_status.dart';
 import '../../state/publisher_list_notifier.dart';
 import '../../auth/permissions.dart';
 import '../../state/auth_notifier.dart';
+import '../../core/breakpoints.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/forbidden_snackbar.dart';
 import '../../widgets/debounced_search_field.dart';
@@ -47,8 +48,7 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
     super.initState();
     _foundedFromController.text =
         widget.initialQuery.foundedFrom?.toString() ?? '';
-    _foundedToController.text =
-        widget.initialQuery.foundedTo?.toString() ?? '';
+    _foundedToController.text = widget.initialQuery.foundedTo?.toString() ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PublisherListNotifier>().applyQuery(widget.initialQuery);
     });
@@ -159,14 +159,12 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
         await context.read<PublisherListNotifier>().hardDelete(publisher.id);
       } on ConflictException catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
       } on ApiException catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('$e')));
       }
     }
   }
@@ -252,7 +250,7 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
     final notifier = context.watch<PublisherListNotifier>();
     final role = context.watch<AuthNotifier>().user!.role;
     final query = notifier.query;
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final showTable = useTableLayout(context);
 
     return AppShell(
       title: 'Издательства',
@@ -267,9 +265,7 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
         if (notifier.hasSelection && canBulkSoftDelete(role))
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Center(
-              child: Text('Выбрано: ${notifier.selected.length}'),
-            ),
+            child: Center(child: Text('Выбрано: ${notifier.selected.length}')),
           ),
         if (notifier.hasSelection)
           IconButton(
@@ -406,18 +402,18 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
               },
             )
           else ...[
-            if (narrow)
+            if (!showTable)
               EntityCardList<Publisher>(
                 items: notifier.result.items,
                 idOf: (p) => p.id,
                 selected: notifier.selected,
                 onToggleSelect: notifier.toggleSelection,
-                titleOf: (p) =>
-                    p.isDeleted ? '${p.name} (удалено)' : p.name,
+                titleOf: (p) => p.isDeleted ? '${p.name} (удалено)' : p.name,
                 subtitleOf: (p) =>
                     '${p.country}, ${p.city} · с ${p.foundedYear}',
                 trailing: _rowActions,
-                onOpen: (p) => () => context.go('/publishers/${p.id}'),
+                onOpen: (p) =>
+                    () => context.go('/publishers/${p.id}'),
               )
             else
               EntityTable<Publisher>(
@@ -440,9 +436,8 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
                   TableColumnSpec(
                     label: 'Название',
                     sortField: 'name',
-                    build: (p) => Text(
-                      p.isDeleted ? '${p.name} (удалено)' : p.name,
-                    ),
+                    build: (p) =>
+                        Text(p.isDeleted ? '${p.name} (удалено)' : p.name),
                   ),
                   TableColumnSpec(
                     label: 'Страна',
@@ -466,8 +461,7 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
             const SizedBox(height: 16),
             PaginationBar(
               result: notifier.result,
-              onPageChanged: (page) =>
-                  _syncUrl(query.copyWith(page: page)),
+              onPageChanged: (page) => _syncUrl(query.copyWith(page: page)),
               onSizeChanged: (size) =>
                   _syncUrl(query.copyWith(size: size, page: 1)),
             ),

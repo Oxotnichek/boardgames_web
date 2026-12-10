@@ -48,13 +48,13 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
       setState(() => _loading = false);
       return;
     }
-    final designer =
-        await context.read<DesignerRepository>().findById(widget.designerId!);
+    final designer = await context.read<DesignerRepository>().findById(
+      widget.designerId!,
+    );
     if (!mounted) return;
     if (designer == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Дизайнер не найден')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Дизайнер не найден')));
       context.go('/designers');
       return;
     }
@@ -158,13 +158,10 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Имя'),
-                  (x) => maxLength(x, 80, fieldName: 'Имя'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Имя'),
+                (x) => maxLength(x, 80, fieldName: 'Имя'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -174,13 +171,10 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Фамилия'),
-                  (x) => maxLength(x, 80, fieldName: 'Фамилия'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Фамилия'),
+                (x) => maxLength(x, 80, fieldName: 'Фамилия'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -190,13 +184,10 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Страна'),
-                  (x) => maxLength(x, 80, fieldName: 'Страна'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Страна'),
+                (x) => maxLength(x, 80, fieldName: 'Страна'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(

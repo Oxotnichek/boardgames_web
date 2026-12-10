@@ -24,12 +24,9 @@ class JsonListStore {
       if (decoded is! List) {
         throw const FormatException('expected JSON array');
       }
-      return decoded
-          .map((row) => jsonMap(row))
-          .toList(growable: true);
+      return decoded.map((row) => jsonMap(row)).toList(growable: true);
     } catch (_) {
-      lastMigrationMessage =
-          'Формат сохранённых данных изменился. Локальный каталог сброшен к начальным данным.';
+      lastMigrationMessage = 'Формат сохранённых данных изменился. Локальный каталог сброшен к начальным данным.';
       return List<Map<String, dynamic>>.from(seed);
     }
   }

@@ -1,4 +1,4 @@
-﻿import 'package:go_router/go_router.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -28,15 +28,14 @@ class HomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Практика 5',
+                  'Каталог настольных игр',
                   style: textTheme.headlineMedium,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Авторизация, роли (участник / кладовщик / администратор), '
-                  'защита маршрутов и действий в UI. Данные с REST API '
-                  '(mock-server :8080).',
+                  'Практика 6: адаптивная вёрстка, релизная сборка и публикация. '
+                  'Роли: участник / кладовщик / администратор.',
                   textAlign: TextAlign.center,
                   style: textTheme.bodyLarge,
                 ),

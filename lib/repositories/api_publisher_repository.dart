@@ -56,7 +56,9 @@ class ApiPublisherRepository implements PublisherRepository {
   Future<Publisher?> findById(int id) async {
     try {
       return await guard(() async {
-        final response = await _dio.get<Map<String, dynamic>>('/publishers/$id');
+        final response = await _dio.get<Map<String, dynamic>>(
+          '/publishers/$id',
+        );
         return Publisher.fromJson(jsonMap(response.data));
       });
     } on NotFoundException {

@@ -71,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text('Вход', style: theme.textTheme.headlineSmall),
                     const SizedBox(height: 8),
                     Text(
-                      'Практика 5: роли и защита маршрутов',
+                      'Каталог настольных игр — вход',
                       style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 20),
@@ -82,8 +82,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         border: OutlineInputBorder(),
                       ),
                       textInputAction: TextInputAction.next,
-                      validator: (v) =>
-                          (v == null || v.trim().isEmpty) ? 'Введите логин' : null,
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? 'Введите логин'
+                          : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -93,8 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         labelText: 'Пароль',
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
-                          onPressed: () =>
-                              setState(() => _obscure = !_obscure),
+                          onPressed: () => setState(() => _obscure = !_obscure),
                           icon: Icon(
                             _obscure
                                 ? Icons.visibility_outlined

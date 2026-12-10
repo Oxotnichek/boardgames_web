@@ -8,6 +8,7 @@ import '../../state/club_member_list_notifier.dart';
 import '../../state/load_status.dart';
 import '../../auth/permissions.dart';
 import '../../state/auth_notifier.dart';
+import '../../core/breakpoints.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/forbidden_snackbar.dart';
 import '../../widgets/debounced_search_field.dart';
@@ -58,8 +59,7 @@ class _MemberListScreenState extends State<MemberListScreen> {
     context.go(uri.toString());
   }
 
-  String _statusLabel(String status) =>
-      _statusLabels[status] ?? status;
+  String _statusLabel(String status) => _statusLabels[status] ?? status;
 
   List<Widget> _rowActions(ClubMember member) {
     final notifier = context.read<ClubMemberListNotifier>();
@@ -71,10 +71,8 @@ class _MemberListScreenState extends State<MemberListScreen> {
         if (canRestore(role))
           IconButton(
             tooltip: 'Восстановить',
-            onPressed: () => runWithApiFeedback(
-              context,
-              () => notifier.restore(member.id),
-            ),
+            onPressed: () =>
+                runWithApiFeedback(context, () => notifier.restore(member.id)),
             icon: const Icon(Icons.restore),
           ),
         if (admin)
@@ -103,10 +101,8 @@ class _MemberListScreenState extends State<MemberListScreen> {
       if (canSoftDelete(role))
         IconButton(
           tooltip: 'Логическое удаление',
-          onPressed: () => runWithApiFeedback(
-            context,
-            () => notifier.softDelete(member.id),
-          ),
+          onPressed: () =>
+              runWithApiFeedback(context, () => notifier.softDelete(member.id)),
           icon: const Icon(Icons.delete_outline),
         ),
     ];
@@ -117,7 +113,7 @@ class _MemberListScreenState extends State<MemberListScreen> {
     final notifier = context.watch<ClubMemberListNotifier>();
     final role = context.watch<AuthNotifier>().user!.role;
     final query = notifier.query;
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final showTable = useTableLayout(context);
 
     return AppShell(
       title: 'Участники клуба',
@@ -194,7 +190,7 @@ class _MemberListScreenState extends State<MemberListScreen> {
               notifier.result.items.isEmpty)
             EmptyStateView(onReset: () => _syncUrl(const ClubMemberQuery()))
           else ...[
-            if (narrow)
+            if (!showTable)
               EntityCardList<ClubMember>(
                 items: notifier.result.items,
                 idOf: (m) => m.id,
@@ -205,7 +201,8 @@ class _MemberListScreenState extends State<MemberListScreen> {
                 subtitleOf: (m) =>
                     '${m.email} · карта ${_statusLabel(m.card.status)}',
                 trailing: _rowActions,
-                onOpen: (m) => () => context.go('/members/${m.id}'),
+                onOpen: (m) =>
+                    () => context.go('/members/${m.id}'),
               )
             else
               EntityTable<ClubMember>(
@@ -232,10 +229,7 @@ class _MemberListScreenState extends State<MemberListScreen> {
                       m.isDeleted ? '${m.fullName} (удалён)' : m.fullName,
                     ),
                   ),
-                  TableColumnSpec(
-                    label: 'E-mail',
-                    build: (m) => Text(m.email),
-                  ),
+                  TableColumnSpec(label: 'E-mail', build: (m) => Text(m.email)),
                   TableColumnSpec(
                     label: 'Телефон',
                     build: (m) => Text(m.phone),

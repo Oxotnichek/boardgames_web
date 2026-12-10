@@ -35,8 +35,9 @@ class PublisherQuery {
     return PublisherQuery(
       search: search ?? this.search,
       country: country == _unset ? this.country : country as String?,
-      foundedFrom:
-          foundedFrom == _unset ? this.foundedFrom : foundedFrom as int?,
+      foundedFrom: foundedFrom == _unset
+          ? this.foundedFrom
+          : foundedFrom as int?,
       foundedTo: foundedTo == _unset ? this.foundedTo : foundedTo as int?,
       sortField: sortField ?? this.sortField,
       sortAscending: sortAscending ?? this.sortAscending,
@@ -77,8 +78,8 @@ class PublisherQuery {
       sortAscending: sortAscending,
       page: int.tryParse(params['page'] ?? '') ?? 1,
       size: int.tryParse(params['size'] ?? '') ?? 10,
-      includeDeleted: params['includeDeleted'] == '1' ||
-          params['includeDeleted'] == 'true',
+      includeDeleted:
+          params['includeDeleted'] == '1' || params['includeDeleted'] == 'true',
     );
   }
 

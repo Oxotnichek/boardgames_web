@@ -47,13 +47,14 @@ class _PublisherFormScreenState extends State<PublisherFormScreen> {
       setState(() => _loading = false);
       return;
     }
-    final publisher =
-        await context.read<PublisherRepository>().findById(widget.publisherId!);
+    final publisher = await context.read<PublisherRepository>().findById(
+      widget.publisherId!,
+    );
     if (!mounted) return;
     if (publisher == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Издательство не найдено')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Издательство не найдено')));
       context.go('/publishers');
       return;
     }
@@ -152,13 +153,10 @@ class _PublisherFormScreenState extends State<PublisherFormScreen> {
               onChanged: (_) => _markDirty(),
               validator: (v) =>
                   mergeFieldError('name', _serverFieldErrors) ??
-                  chainValidators(
-                    v,
-                    [
-                      (x) => requiredText(x, fieldName: 'Название'),
-                      (x) => maxLength(x, 160, fieldName: 'Название'),
-                    ],
-                  ),
+                  chainValidators(v, [
+                    (x) => requiredText(x, fieldName: 'Название'),
+                    (x) => maxLength(x, 160, fieldName: 'Название'),
+                  ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -168,13 +166,10 @@ class _PublisherFormScreenState extends State<PublisherFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Страна'),
-                  (x) => maxLength(x, 80, fieldName: 'Страна'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Страна'),
+                (x) => maxLength(x, 80, fieldName: 'Страна'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -185,13 +180,10 @@ class _PublisherFormScreenState extends State<PublisherFormScreen> {
               ),
               keyboardType: TextInputType.number,
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Год основания'),
-                  (x) => yearInRange(x, fieldName: 'Год основания'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Год основания'),
+                (x) => yearInRange(x, fieldName: 'Год основания'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -201,13 +193,10 @@ class _PublisherFormScreenState extends State<PublisherFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Город'),
-                  (x) => maxLength(x, 80, fieldName: 'Город'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Город'),
+                (x) => maxLength(x, 80, fieldName: 'Город'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(

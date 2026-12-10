@@ -44,13 +44,13 @@ class _GenreFormScreenState extends State<GenreFormScreen> {
       setState(() => _loading = false);
       return;
     }
-    final genre =
-        await context.read<GenreRepository>().findById(widget.genreId!);
+    final genre = await context.read<GenreRepository>().findById(
+      widget.genreId!,
+    );
     if (!mounted) return;
     if (genre == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Жанр не найден')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Жанр не найден')));
       context.go('/genres');
       return;
     }
@@ -139,13 +139,10 @@ class _GenreFormScreenState extends State<GenreFormScreen> {
               onChanged: (_) => _markDirty(),
               validator: (v) =>
                   mergeFieldError('name', _serverFieldErrors) ??
-                  chainValidators(
-                    v,
-                    [
-                      (x) => requiredText(x, fieldName: 'Название'),
-                      (x) => maxLength(x, 120, fieldName: 'Название'),
-                    ],
-                  ),
+                  chainValidators(v, [
+                    (x) => requiredText(x, fieldName: 'Название'),
+                    (x) => maxLength(x, 120, fieldName: 'Название'),
+                  ]),
             ),
             const SizedBox(height: 16),
             TextFormField(

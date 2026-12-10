@@ -16,11 +16,12 @@ class PersistentBoardGameRepository implements BoardGameRepository {
   String? get migrationMessage => _store.lastMigrationMessage;
 
   PersistentBoardGameRepository(SharedPreferences prefs)
-      : _store = JsonListStore(prefs, 'board_games_v1'),
-        _games = [],
-        _nextId = 1 {
-    final rows =
-        _store.loadOrSeed(seedBoardGames.map((g) => g.toJson()).toList());
+    : _store = JsonListStore(prefs, 'board_games_v1'),
+      _games = [],
+      _nextId = 1 {
+    final rows = _store.loadOrSeed(
+      seedBoardGames.map((g) => g.toJson()).toList(),
+    );
     _games.addAll(rows.map(BoardGame.fromJson));
     _nextId = _maxId(_games) + 1;
   }
@@ -77,12 +78,7 @@ class PersistentBoardGameRepository implements BoardGameRepository {
     final to = (from + q.size) > total ? total : (from + q.size);
     final items = from >= total ? <BoardGame>[] : rows.sublist(from, to);
 
-    return PageResult(
-      items: items,
-      page: q.page,
-      size: q.size,
-      total: total,
-    );
+    return PageResult(items: items, page: q.page, size: q.size, total: total);
   }
 
   @override

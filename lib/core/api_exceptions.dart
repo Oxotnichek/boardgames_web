@@ -5,21 +5,21 @@ sealed class ApiException implements Exception {
 
   @override
   String toString() => switch (this) {
-        NetworkException() => 'NetworkException',
-        CancelledException() => 'CancelledException',
-        UnauthorizedException(:final message) => message == null
-            ? 'UnauthorizedException'
-            : 'UnauthorizedException: $message',
-        ForbiddenException(:final message) => message == null
-            ? 'ForbiddenException'
-            : 'ForbiddenException: $message',
-        NotFoundException() => 'NotFoundException',
-        ConflictException(:final message) => 'ConflictException: $message',
-        ValidationException(:final message, :final errors) =>
-          'ValidationException: $message ($errors)',
-        ServerException(:final message) =>
-          message == null ? 'ServerException' : 'ServerException: $message',
-      };
+    NetworkException() => 'NetworkException',
+    CancelledException() => 'CancelledException',
+    UnauthorizedException(:final message) =>
+      message == null
+          ? 'UnauthorizedException'
+          : 'UnauthorizedException: $message',
+    ForbiddenException(:final message) =>
+      message == null ? 'ForbiddenException' : 'ForbiddenException: $message',
+    NotFoundException() => 'NotFoundException',
+    ConflictException(:final message) => 'ConflictException: $message',
+    ValidationException(:final message, :final errors) =>
+      'ValidationException: $message ($errors)',
+    ServerException(:final message) =>
+      message == null ? 'ServerException' : 'ServerException: $message',
+  };
 }
 
 class NetworkException extends ApiException {
@@ -56,10 +56,7 @@ class ValidationException extends ApiException {
   final String message;
   final Map<String, String> errors;
 
-  const ValidationException({
-    required this.message,
-    required this.errors,
-  });
+  const ValidationException({required this.message, required this.errors});
 }
 
 class ServerException extends ApiException {
@@ -103,24 +100,16 @@ ApiException mapHttpError(int status, dynamic body) {
   final message = _messageFromBody(map);
 
   return switch (status) {
-    401 => UnauthorizedException(
-        message.isNotEmpty ? message : null,
-      ),
-    403 => ForbiddenException(
-        message.isNotEmpty ? message : null,
-      ),
+    401 => UnauthorizedException(message.isNotEmpty ? message : null),
+    403 => ForbiddenException(message.isNotEmpty ? message : null),
     404 => const NotFoundException(),
-    409 => ConflictException(
-        message.isNotEmpty ? message : 'Конфликт данных',
-      ),
+    409 => ConflictException(message.isNotEmpty ? message : 'Конфликт данных'),
     422 => ValidationException(
-        message: message.isNotEmpty ? message : 'Ошибка валидации',
-        errors: _errorsFromBody(map),
-      ),
+      message: message.isNotEmpty ? message : 'Ошибка валидации',
+      errors: _errorsFromBody(map),
+    ),
     >= 500 => ServerException(message.isNotEmpty ? message : null),
-    _ => ServerException(
-        message.isNotEmpty ? message : 'Ошибка HTTP $status',
-      ),
+    _ => ServerException(message.isNotEmpty ? message : 'Ошибка HTTP $status'),
   };
 }
 
@@ -142,13 +131,11 @@ ApiException mapDioError(DioException e) {
     DioExceptionType.connectionTimeout ||
     DioExceptionType.sendTimeout ||
     DioExceptionType.receiveTimeout ||
-    DioExceptionType.connectionError =>
-      const NetworkException(),
+    DioExceptionType.connectionError => const NetworkException(),
     DioExceptionType.badCertificate ||
     DioExceptionType.badResponse ||
     DioExceptionType.unknown ||
-    DioExceptionType.transformTimeout =>
-      const NetworkException(),
+    DioExceptionType.transformTimeout => const NetworkException(),
   };
 }
 

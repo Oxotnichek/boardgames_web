@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'auth/permissions.dart';
 import 'models/board_game_query.dart';
@@ -7,30 +8,36 @@ import 'models/designer_query.dart';
 import 'models/genre_query.dart';
 import 'models/publisher_query.dart';
 import 'models/role.dart';
-import 'screens/admin/stats_screen.dart';
-import 'screens/admin/users_screen.dart';
+import 'screens/admin/stats_screen.dart' deferred as admin_stats;
+import 'screens/admin/users_screen.dart' deferred as admin_users;
 import 'screens/auth/forbidden_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/designers/designer_detail_screen.dart';
-import 'screens/designers/designer_form_screen.dart';
+import 'screens/designers/designer_form_screen.dart' deferred as designer_form;
 import 'screens/designers/designer_list_screen.dart';
 import 'screens/games/game_detail_screen.dart';
-import 'screens/games/game_form_screen.dart';
+import 'screens/games/game_form_screen.dart' deferred as game_form;
 import 'screens/games/game_list_screen.dart';
 import 'screens/genres/genre_detail_screen.dart';
-import 'screens/genres/genre_form_screen.dart';
+import 'screens/genres/genre_form_screen.dart' deferred as genre_form;
 import 'screens/genres/genre_list_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/members/member_detail_screen.dart';
-import 'screens/members/member_form_screen.dart';
+import 'screens/members/member_form_screen.dart' deferred as member_form;
 import 'screens/members/member_list_screen.dart';
 import 'screens/my/my_profile_screen.dart';
 import 'screens/not_found_screen.dart';
 import 'screens/publishers/publisher_detail_screen.dart';
-import 'screens/publishers/publisher_form_screen.dart';
+import 'screens/publishers/publisher_form_screen.dart'
+    deferred as publisher_form;
 import 'screens/publishers/publisher_list_screen.dart';
 import 'state/auth_notifier.dart';
+import 'widgets/deferred_loader.dart';
+
+Widget _deferred(Future<void> Function() load, Widget Function() build) {
+  return DeferredLoader(loadLibrary: load, builder: (_) => build());
+}
 
 GoRouter buildRouter(AuthNotifier auth) {
   return GoRouter(
@@ -64,10 +71,7 @@ GoRouter buildRouter(AuthNotifier auth) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
@@ -76,21 +80,24 @@ GoRouter buildRouter(AuthNotifier auth) {
         path: '/forbidden',
         builder: (context, state) => const ForbiddenScreen(),
       ),
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const HomeScreen(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
       GoRoute(
         path: '/my',
         builder: (context, state) => const MyProfileScreen(),
       ),
       GoRoute(
         path: '/admin/users',
-        builder: (context, state) => const AdminUsersScreen(),
+        builder: (context, state) => _deferred(
+          admin_users.loadLibrary,
+          () => admin_users.AdminUsersScreen(),
+        ),
       ),
       GoRoute(
         path: '/admin/stats',
-        builder: (context, state) => const AdminStatsScreen(),
+        builder: (context, state) => _deferred(
+          admin_stats.loadLibrary,
+          () => admin_stats.AdminStatsScreen(),
+        ),
       ),
       GoRoute(
         path: '/games',
@@ -103,13 +110,19 @@ GoRouter buildRouter(AuthNotifier auth) {
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) => const GameFormScreen(),
+            builder: (context, state) => _deferred(
+              game_form.loadLibrary,
+              () => game_form.GameFormScreen(),
+            ),
           ),
           GoRoute(
             path: ':id/edit',
             builder: (context, state) {
               final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
-              return GameFormScreen(gameId: id);
+              return _deferred(
+                game_form.loadLibrary,
+                () => game_form.GameFormScreen(gameId: id),
+              );
             },
           ),
           GoRoute(
@@ -132,13 +145,19 @@ GoRouter buildRouter(AuthNotifier auth) {
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) => const DesignerFormScreen(),
+            builder: (context, state) => _deferred(
+              designer_form.loadLibrary,
+              () => designer_form.DesignerFormScreen(),
+            ),
           ),
           GoRoute(
             path: ':id/edit',
             builder: (context, state) {
               final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
-              return DesignerFormScreen(designerId: id);
+              return _deferred(
+                designer_form.loadLibrary,
+                () => designer_form.DesignerFormScreen(designerId: id),
+              );
             },
           ),
           GoRoute(
@@ -161,13 +180,19 @@ GoRouter buildRouter(AuthNotifier auth) {
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) => const GenreFormScreen(),
+            builder: (context, state) => _deferred(
+              genre_form.loadLibrary,
+              () => genre_form.GenreFormScreen(),
+            ),
           ),
           GoRoute(
             path: ':id/edit',
             builder: (context, state) {
               final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
-              return GenreFormScreen(genreId: id);
+              return _deferred(
+                genre_form.loadLibrary,
+                () => genre_form.GenreFormScreen(genreId: id),
+              );
             },
           ),
           GoRoute(
@@ -190,13 +215,19 @@ GoRouter buildRouter(AuthNotifier auth) {
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) => const PublisherFormScreen(),
+            builder: (context, state) => _deferred(
+              publisher_form.loadLibrary,
+              () => publisher_form.PublisherFormScreen(),
+            ),
           ),
           GoRoute(
             path: ':id/edit',
             builder: (context, state) {
               final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
-              return PublisherFormScreen(publisherId: id);
+              return _deferred(
+                publisher_form.loadLibrary,
+                () => publisher_form.PublisherFormScreen(publisherId: id),
+              );
             },
           ),
           GoRoute(
@@ -219,13 +250,19 @@ GoRouter buildRouter(AuthNotifier auth) {
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) => const MemberFormScreen(),
+            builder: (context, state) => _deferred(
+              member_form.loadLibrary,
+              () => member_form.MemberFormScreen(),
+            ),
           ),
           GoRoute(
             path: ':id/edit',
             builder: (context, state) {
               final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
-              return MemberFormScreen(memberId: id);
+              return _deferred(
+                member_form.loadLibrary,
+                () => member_form.MemberFormScreen(memberId: id),
+              );
             },
           ),
           GoRoute(

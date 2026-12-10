@@ -31,13 +31,12 @@ class AppUser {
 
   factory AppUser.fromJson(Map<String, dynamic> json) {
     final roleRaw = json['role'];
-    final role = roleRaw is String
-        ? Role.parse(roleRaw)
-        : Role.member;
+    final role = roleRaw is String ? Role.parse(roleRaw) : Role.member;
     return AppUser(
       id: (json['id'] as num).toInt(),
       username: json['username'] as String? ?? '',
-      displayName: json['displayName'] as String? ??
+      displayName:
+          json['displayName'] as String? ??
           json['display_name'] as String? ??
           json['username'] as String? ??
           '',
@@ -46,9 +45,9 @@ class AppUser {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'username': username,
-        'displayName': displayName,
-        'role': role.name,
-      };
+    'id': id,
+    'username': username,
+    'displayName': displayName,
+    'role': role.name,
+  };
 }

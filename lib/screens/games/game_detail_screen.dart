@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -25,8 +25,9 @@ class GameDetailScreen extends StatefulWidget {
 
 class _GameDetailScreenState extends State<GameDetailScreen> {
   late Future<
-      ({BoardGame? game, Publisher? publisher, List<Designer> designers})>
-      _future;
+    ({BoardGame? game, Publisher? publisher, List<Designer> designers})
+  >
+  _future;
 
   @override
   void initState() {
@@ -42,19 +43,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     }
   }
 
-  Future<
-      ({BoardGame? game, Publisher? publisher, List<Designer> designers})>
-      _load() async {
+  Future<({BoardGame? game, Publisher? publisher, List<Designer> designers})>
+  _load() async {
     final games = context.read<BoardGameRepository>();
     final publishers = context.read<PublisherRepository>();
     final designersRepo = context.read<DesignerRepository>();
     final game = await games.findById(widget.gameId);
     if (game == null) {
-      return (
-        game: null,
-        publisher: null,
-        designers: const <Designer>[],
-      );
+      return (game: null, publisher: null, designers: const <Designer>[]);
     }
     final publisher = await publishers.findById(game.publisherId);
     final allDesigners = await designersRepo.findAll(includeDeleted: true);
@@ -66,103 +62,101 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final canEdit =
-        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
+    final canEdit = canUseCrudForms(context.watch<AuthNotifier>().user!.role);
     return AppShell(
       title: 'Карточка игры',
-      body: FutureBuilder<
-          ({BoardGame? game, Publisher? publisher, List<Designer> designers})>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const LoadingStateView();
-          }
-          if (snapshot.hasError) {
-            return ErrorStateView(
-              message: '${snapshot.error}',
-              onRetry: () => setState(() => _future = _load()),
-            );
-          }
+      body:
+          FutureBuilder<
+            ({BoardGame? game, Publisher? publisher, List<Designer> designers})
+          >(
+            future: _future,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const LoadingStateView();
+              }
+              if (snapshot.hasError) {
+                return ErrorStateView(
+                  message: '${snapshot.error}',
+                  onRetry: () => setState(() => _future = _load()),
+                );
+              }
 
-          final game = snapshot.data?.game;
-          if (game == null) {
-            return EmptyStateView(
-              title: 'Игра не найдена',
-              message: 'Запись с id=${widget.gameId} отсутствует в памяти.',
-              onReset: () => context.go('/games'),
-            );
-          }
+              final game = snapshot.data?.game;
+              if (game == null) {
+                return EmptyStateView(
+                  title: 'Игра не найдена',
+                  message: 'Запись с id=${widget.gameId} отсутствует в памяти.',
+                  onReset: () => context.go('/games'),
+                );
+              }
 
-          final publisher = snapshot.data?.publisher;
-          final genres = game.genreIds
-              .map((id) => genreById(id)?.name ?? '#$id')
-              .join(', ');
-          final designerNames = snapshot.data!.designers
-              .map((d) => d.fullName)
-              .join(', ');
+              final publisher = snapshot.data?.publisher;
+              final genres = game.genreIds
+                  .map((id) => genreById(id)?.name ?? '#$id')
+                  .join(', ');
+              final designerNames = snapshot.data!.designers
+                  .map((d) => d.fullName)
+                  .join(', ');
 
-          return ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Text(
-                game.title,
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              if (game.isDeleted)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    'Запись логически удалена',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 16),
-              _row('SKU', game.sku),
-              _row('Год', '${game.year}'),
-              _row('Игроки', game.playersLabel),
-              _row('Время партии', '${game.playTimeMinutes} мин'),
-              _row('Возраст', 'от ${game.ageFrom}+'),
-              _row('Сложность', game.complexity.toStringAsFixed(1)),
-              _row('Жанры', genres),
-              _row(
-                'Дизайнеры',
-                designerNames.isEmpty ? '—' : designerNames,
-              ),
-              _row(
-                'Издательство',
-                publisher?.name ?? '#${game.publisherId}',
-              ),
-              _row(
-                'Склад',
-                '${game.stockAvailable} из ${game.stockTotal}',
-              ),
-              const SizedBox(height: 24),
-              Wrap(
-                spacing: 12,
+              return ListView(
+                padding: const EdgeInsets.all(24),
                 children: [
-                  OutlinedButton(
-                    onPressed: () => context.go('/games'),
-                    child: const Text('К списку'),
+                  Text(
+                    game.title,
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  if (canEdit)
-                    FilledButton.tonal(
-                      onPressed: () => context.go('/games/${game.id}/edit'),
-                      child: const Text('Редактировать'),
+                  if (game.isDeleted)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        'Запись логически удалена',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
                     ),
-                  if (publisher != null)
-                    FilledButton.tonal(
-                      onPressed: () =>
-                          context.go('/publishers/${publisher.id}'),
-                      child: const Text('К издательству'),
-                    ),
+                  const SizedBox(height: 16),
+                  _row('SKU', game.sku),
+                  _row('Год', '${game.year}'),
+                  _row('Игроки', game.playersLabel),
+                  _row('Время партии', '${game.playTimeMinutes} мин'),
+                  _row('Возраст', 'от ${game.ageFrom}+'),
+                  _row('Сложность', game.complexity.toStringAsFixed(1)),
+                  _row('Жанры', genres),
+                  _row(
+                    'Дизайнеры',
+                    designerNames.isEmpty ? '—' : designerNames,
+                  ),
+                  _row(
+                    'Издательство',
+                    publisher?.name ?? '#${game.publisherId}',
+                  ),
+                  _row('Склад', '${game.stockAvailable} из ${game.stockTotal}'),
+                  const SizedBox(height: 24),
+                  Wrap(
+                    spacing: 12,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => context.go('/games'),
+                        child: const Text('К списку'),
+                      ),
+                      if (canEdit)
+                        FilledButton.tonal(
+                          onPressed: () => context.go('/games/${game.id}/edit'),
+                          child: const Text('Редактировать'),
+                        ),
+                      if (publisher != null)
+                        FilledButton.tonal(
+                          onPressed: () =>
+                              context.go('/publishers/${publisher.id}'),
+                          child: const Text('К издательству'),
+                        ),
+                    ],
+                  ),
                 ],
-              ),
-            ],
-          );
-        },
-      ),
+              );
+            },
+          ),
     );
   }
 

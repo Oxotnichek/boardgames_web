@@ -1,8 +1,9 @@
-﻿import 'package:go_router/go_router.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../auth/permissions.dart';
+import '../core/breakpoints.dart';
 import '../models/role.dart';
 import '../state/auth_notifier.dart';
 
@@ -87,17 +88,23 @@ class AppShell extends StatelessWidget {
     final location = GoRouterState.of(context).uri.path;
     final items = _navItems(auth);
     final selected = _selectedIndex(location, items);
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final bottom = useBottomNavigation(context);
+    final extended = useExtendedRail(context);
+    final compact = layoutSizeOf(context) == AppLayoutSize.compact;
     final user = auth.user;
 
     final authActions = <Widget>[
-      if (user != null)
+      if (user != null && !compact)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Center(
-            child: Text(
-              '${user.displayName} · ${user.role.label}',
-              style: Theme.of(context).textTheme.bodyMedium,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 220),
+              child: Text(
+                '${user.displayName} · ${user.role.label}',
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ),
           ),
         ),
@@ -128,17 +135,16 @@ class AppShell extends StatelessWidget {
       ),
     ];
 
-    final mergedActions = [
-      ...?actions,
-      ...authActions,
-    ];
+    final mergedActions = [...?actions, ...authActions];
 
     void onSelect(int index) => context.go(items[index].path);
 
-    if (wide) {
+    final content = constrainPageContent(body);
+
+    if (!bottom) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: Text(title, overflow: TextOverflow.ellipsis),
           actions: mergedActions,
         ),
         floatingActionButton: floatingActionButton,
@@ -147,19 +153,25 @@ class AppShell extends StatelessWidget {
             NavigationRail(
               selectedIndex: selected < 0 ? 0 : selected,
               onDestinationSelected: onSelect,
-              labelType: NavigationRailLabelType.all,
+              extended: extended,
+              labelType: extended
+                  ? NavigationRailLabelType.none
+                  : NavigationRailLabelType.all,
               destinations: items
                   .map(
                     (e) => NavigationRailDestination(
-                      icon: Icon(e.icon),
-                      selectedIcon: Icon(e.selectedIcon),
+                      icon: Tooltip(message: e.label, child: Icon(e.icon)),
+                      selectedIcon: Tooltip(
+                        message: e.label,
+                        child: Icon(e.selectedIcon),
+                      ),
                       label: Text(e.label),
                     ),
                   )
                   .toList(growable: false),
             ),
             const VerticalDivider(width: 1),
-            Expanded(child: body),
+            Expanded(child: content),
           ],
         ),
       );
@@ -167,11 +179,11 @@ class AppShell extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(title, overflow: TextOverflow.ellipsis),
         actions: mergedActions,
       ),
       floatingActionButton: floatingActionButton,
-      body: body,
+      body: content,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? 0 : selected,
         onDestinationSelected: onSelect,
@@ -181,6 +193,7 @@ class AppShell extends StatelessWidget {
                 icon: Icon(e.icon),
                 selectedIcon: Icon(e.selectedIcon),
                 label: e.label,
+                tooltip: e.label,
               ),
             )
             .toList(growable: false),

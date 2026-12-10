@@ -15,11 +15,12 @@ class PersistentClubMemberRepository implements ClubMemberRepository {
   String? get migrationMessage => _store.lastMigrationMessage;
 
   PersistentClubMemberRepository(SharedPreferences prefs)
-      : _store = JsonListStore(prefs, 'club_members_v1'),
-        _members = [],
-        _nextId = 1 {
-    final rows =
-        _store.loadOrSeed(seedClubMembers.map((m) => m.toJson()).toList());
+    : _store = JsonListStore(prefs, 'club_members_v1'),
+      _members = [],
+      _nextId = 1 {
+    final rows = _store.loadOrSeed(
+      seedClubMembers.map((m) => m.toJson()).toList(),
+    );
     _members.addAll(rows.map(ClubMember.fromJson));
     _nextId = _maxId(_members) + 1;
   }
@@ -51,8 +52,9 @@ class PersistentClubMemberRepository implements ClubMemberRepository {
 
     rows.sort((a, b) {
       final result = switch (q.sortField) {
-        'firstName' =>
-          a.firstName.toLowerCase().compareTo(b.firstName.toLowerCase()),
+        'firstName' => a.firstName.toLowerCase().compareTo(
+          b.firstName.toLowerCase(),
+        ),
         'email' => a.email.toLowerCase().compareTo(b.email.toLowerCase()),
         'cardStatus' => a.card.status.compareTo(b.card.status),
         _ => a.lastName.toLowerCase().compareTo(b.lastName.toLowerCase()),
@@ -65,12 +67,7 @@ class PersistentClubMemberRepository implements ClubMemberRepository {
     final to = (from + q.size) > total ? total : (from + q.size);
     final items = from >= total ? <ClubMember>[] : rows.sublist(from, to);
 
-    return PageResult(
-      items: items,
-      page: q.page,
-      size: q.size,
-      total: total,
-    );
+    return PageResult(items: items, page: q.page, size: q.size, total: total);
   }
 
   @override

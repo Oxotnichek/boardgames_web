@@ -28,7 +28,9 @@ class ClubMemberQuery {
   }) {
     return ClubMemberQuery(
       search: search ?? this.search,
-      cardStatus: cardStatus == _unset ? this.cardStatus : cardStatus as String?,
+      cardStatus: cardStatus == _unset
+          ? this.cardStatus
+          : cardStatus as String?,
       sortField: sortField ?? this.sortField,
       sortAscending: sortAscending ?? this.sortAscending,
       page: page ?? 1,
@@ -66,8 +68,8 @@ class ClubMemberQuery {
       sortAscending: sortAscending,
       page: int.tryParse(params['page'] ?? '') ?? 1,
       size: int.tryParse(params['size'] ?? '') ?? 10,
-      includeDeleted: params['includeDeleted'] == '1' ||
-          params['includeDeleted'] == 'true',
+      includeDeleted:
+          params['includeDeleted'] == '1' || params['includeDeleted'] == 'true',
     );
   }
 

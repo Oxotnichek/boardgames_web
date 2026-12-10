@@ -15,11 +15,12 @@ class PersistentDesignerRepository implements DesignerRepository {
   String? get migrationMessage => _store.lastMigrationMessage;
 
   PersistentDesignerRepository(SharedPreferences prefs)
-      : _store = JsonListStore(prefs, 'designers_v1'),
-        _designers = [],
-        _nextId = 1 {
-    final rows =
-        _store.loadOrSeed(seedDesigners.map((d) => d.toJson()).toList());
+    : _store = JsonListStore(prefs, 'designers_v1'),
+      _designers = [],
+      _nextId = 1 {
+    final rows = _store.loadOrSeed(
+      seedDesigners.map((d) => d.toJson()).toList(),
+    );
     _designers.addAll(rows.map(Designer.fromJson));
     _nextId = _maxId(_designers) + 1;
   }
@@ -28,8 +29,9 @@ class PersistentDesignerRepository implements DesignerRepository {
   Future<PageResult<Designer>> find(DesignerQuery q) async {
     await Future.delayed(const Duration(milliseconds: 250));
 
-    var rows =
-        _designers.where((d) => q.includeDeleted || !d.isDeleted).toList();
+    var rows = _designers
+        .where((d) => q.includeDeleted || !d.isDeleted)
+        .toList();
 
     if (q.search.trim().isNotEmpty) {
       final needle = q.search.trim().toLowerCase();
@@ -51,8 +53,9 @@ class PersistentDesignerRepository implements DesignerRepository {
 
     rows.sort((a, b) {
       final result = switch (q.sortField) {
-        'firstName' =>
-          a.firstName.toLowerCase().compareTo(b.firstName.toLowerCase()),
+        'firstName' => a.firstName.toLowerCase().compareTo(
+          b.firstName.toLowerCase(),
+        ),
         'country' => a.country.toLowerCase().compareTo(b.country.toLowerCase()),
         'email' => a.email.toLowerCase().compareTo(b.email.toLowerCase()),
         _ => a.lastName.toLowerCase().compareTo(b.lastName.toLowerCase()),
@@ -65,12 +68,7 @@ class PersistentDesignerRepository implements DesignerRepository {
     final to = (from + q.size) > total ? total : (from + q.size);
     final items = from >= total ? <Designer>[] : rows.sublist(from, to);
 
-    return PageResult(
-      items: items,
-      page: q.page,
-      size: q.size,
-      total: total,
-    );
+    return PageResult(items: items, page: q.page, size: q.size, total: total);
   }
 
   @override

@@ -58,13 +58,13 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       setState(() => _loading = false);
       return;
     }
-    final member =
-        await context.read<ClubMemberRepository>().findById(widget.memberId!);
+    final member = await context.read<ClubMemberRepository>().findById(
+      widget.memberId!,
+    );
     if (!mounted) return;
     if (member == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Участник не найден')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Участник не найден')));
       context.go('/members');
       return;
     }
@@ -122,7 +122,9 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     if (_expiresAt.isBefore(_issuedAt)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Дата окончания карты не может быть раньше даты выдачи'),
+          content: Text(
+            'Дата окончания карты не может быть раньше даты выдачи',
+          ),
         ),
       );
       return;
@@ -203,13 +205,10 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Имя'),
-                  (x) => maxLength(x, 80, fieldName: 'Имя'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Имя'),
+                (x) => maxLength(x, 80, fieldName: 'Имя'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -219,13 +218,10 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Фамилия'),
-                  (x) => maxLength(x, 80, fieldName: 'Фамилия'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Фамилия'),
+                (x) => maxLength(x, 80, fieldName: 'Фамилия'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -278,13 +274,10 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                         border: OutlineInputBorder(),
                       ),
                       onChanged: (_) => _markDirty(),
-                      validator: (v) => chainValidators(
-                        v,
-                        [
-                          (x) => requiredText(x, fieldName: 'Номер карты'),
-                          (x) => maxLength(x, 32, fieldName: 'Номер карты'),
-                        ],
-                      ),
+                      validator: (v) => chainValidators(v, [
+                        (x) => requiredText(x, fieldName: 'Номер карты'),
+                        (x) => maxLength(x, 32, fieldName: 'Номер карты'),
+                      ]),
                     ),
                     const SizedBox(height: 12),
                     ListTile(

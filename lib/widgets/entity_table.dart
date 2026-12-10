@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TableColumnSpec<T> {
   final String label;
@@ -56,8 +56,7 @@ class EntityTable<T> extends StatelessWidget {
                   sortColumnIndex: _sortColumnIndex(showSelection),
                   sortAscending: sortAscending,
                   columns: [
-                    if (showSelection)
-                      const DataColumn(label: Text('')),
+                    if (showSelection) const DataColumn(label: Text('')),
                     ...columns.map((col) {
                       return DataColumn(
                         label: Text(col.label),
@@ -67,8 +66,7 @@ class EntityTable<T> extends StatelessWidget {
                             : (_, _) => onSort!(col.sortField!),
                       );
                     }),
-                    if (showActions)
-                      const DataColumn(label: Text('Действия')),
+                    if (showActions) const DataColumn(label: Text('Действия')),
                   ],
                   rows: items.map((item) {
                     final id = idOf(item);
@@ -84,7 +82,12 @@ class EntityTable<T> extends StatelessWidget {
                             ),
                           ),
                         ...columns.map(
-                          (col) => DataCell(col.build(item)),
+                          (col) => DataCell(
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 280),
+                              child: col.build(item),
+                            ),
+                          ),
                         ),
                         if (showActions)
                           DataCell(

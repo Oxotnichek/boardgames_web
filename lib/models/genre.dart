@@ -30,11 +30,11 @@ class Genre {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
+  };
 
   factory Genre.fromJson(Map<String, dynamic> json) {
     return Genre(

@@ -1,4 +1,4 @@
-﻿import '../models/board_game.dart';
+import '../models/board_game.dart';
 import '../models/club_member.dart';
 import '../models/designer.dart';
 import '../models/genre.dart';
@@ -9,12 +9,14 @@ const seedGenres = <Genre>[
   Genre(
     id: 1,
     name: 'Стратегия',
-    description: 'Тактическое планирование, контроль территории и долгосрочные цели.',
+    description:
+        'Тактическое планирование, контроль территории и долгосрочные цели.',
   ),
   Genre(
     id: 2,
     name: 'Семейная',
-    description: 'Понятные правила и комфортный темп для игроков разного возраста.',
+    description:
+        'Понятные правила и комфортный темп для игроков разного возраста.',
   ),
   Genre(
     id: 3,

@@ -8,9 +8,7 @@ void showApiSaveError(BuildContext context, Object error) {
     ApiException() => error.toString(),
     _ => 'Ошибка сохранения: $error',
   };
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(message)),
-  );
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }
 
 String? mergeFieldError(String field, Map<String, String> serverErrors) {

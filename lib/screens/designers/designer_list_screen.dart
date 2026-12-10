@@ -8,6 +8,7 @@ import '../../state/designer_list_notifier.dart';
 import '../../state/load_status.dart';
 import '../../auth/permissions.dart';
 import '../../state/auth_notifier.dart';
+import '../../core/breakpoints.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/forbidden_snackbar.dart';
 import '../../widgets/debounced_search_field.dart';
@@ -172,7 +173,7 @@ class _DesignerListScreenState extends State<DesignerListScreen> {
     final notifier = context.watch<DesignerListNotifier>();
     final role = context.watch<AuthNotifier>().user!.role;
     final query = notifier.query;
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final showTable = useTableLayout(context);
 
     return AppShell(
       title: 'Дизайнеры',
@@ -263,7 +264,7 @@ class _DesignerListScreenState extends State<DesignerListScreen> {
               notifier.result.items.isEmpty)
             EmptyStateView(onReset: () => _syncUrl(const DesignerQuery()))
           else ...[
-            if (narrow)
+            if (!showTable)
               EntityCardList<Designer>(
                 items: notifier.result.items,
                 idOf: (d) => d.id,
@@ -273,7 +274,8 @@ class _DesignerListScreenState extends State<DesignerListScreen> {
                     d.isDeleted ? '${d.fullName} (удалён)' : d.fullName,
                 subtitleOf: (d) => '${d.country} · ${d.email}',
                 trailing: _rowActions,
-                onOpen: (d) => () => context.go('/designers/${d.id}'),
+                onOpen: (d) =>
+                    () => context.go('/designers/${d.id}'),
               )
             else
               EntityTable<Designer>(

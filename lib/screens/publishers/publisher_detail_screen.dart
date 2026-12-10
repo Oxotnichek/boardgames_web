@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -16,8 +16,7 @@ class PublisherDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<PublisherRepository>();
-    final canEdit =
-        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
+    final canEdit = canUseCrudForms(context.watch<AuthNotifier>().user!.role);
 
     return AppShell(
       title: 'Карточка издательства',
@@ -83,9 +82,7 @@ class PublisherDetailScreen extends StatelessWidget {
                     onPressed: () => context.go(
                       Uri(
                         path: '/games',
-                        queryParameters: {
-                          'publisherId': '${publisher.id}',
-                        },
+                        queryParameters: {'publisherId': '${publisher.id}'},
                       ).toString(),
                     ),
                     child: const Text('Игры издательства'),

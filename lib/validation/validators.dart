@@ -2,9 +2,7 @@ final _emailRegExp = RegExp(
   r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
 );
 
-final _phoneRegExp = RegExp(
-  r'^\+?[0-9][0-9\s\-()]{6,18}[0-9]$',
-);
+final _phoneRegExp = RegExp(r'^\+?[0-9][0-9\s\-()]{6,18}[0-9]$');
 
 String? requiredText(String? value, {String fieldName = 'Поле'}) {
   if (value == null || value.trim().isEmpty) {
@@ -29,7 +27,12 @@ String? minLength(String? value, int min, {String fieldName = 'Поле'}) {
   return null;
 }
 
-String? intInRange(String? value, int min, int max, {String fieldName = 'Значение'}) {
+String? intInRange(
+  String? value,
+  int min,
+  int max, {
+  String fieldName = 'Значение',
+}) {
   if (value == null || value.trim().isEmpty) return null;
   final parsed = int.tryParse(value.trim());
   if (parsed == null) {
@@ -105,10 +108,7 @@ String? phoneOptional(String? value) {
   return phoneFormat(value);
 }
 
-String? chainValidators(
-  String? value,
-  List<String? Function(String?)> checks,
-) {
+String? chainValidators(String? value, List<String? Function(String?)> checks) {
   for (final check in checks) {
     final err = check(value);
     if (err != null) return err;

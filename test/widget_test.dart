@@ -20,6 +20,7 @@ import 'package:boardgames_web/state/board_game_list_notifier.dart';
 import 'package:boardgames_web/state/club_member_list_notifier.dart';
 import 'package:boardgames_web/state/designer_list_notifier.dart';
 import 'package:boardgames_web/state/genre_list_notifier.dart';
+import 'package:boardgames_web/state/network_status.dart';
 import 'package:boardgames_web/state/publisher_list_notifier.dart';
 
 void main() {
@@ -70,13 +71,13 @@ void main() {
                 ClubMemberListNotifier(context.read<ClubMemberRepository>()),
           ),
         ],
-        child: BoardGamesApp(auth: auth),
+        child: BoardGamesApp(auth: auth, network: NetworkStatus()),
       ),
     );
 
     await tester.pumpAndSettle();
 
     expect(find.text('Вход'), findsOneWidget);
-    expect(find.textContaining('Практика 5'), findsOneWidget);
+    expect(find.textContaining('Каталог настольных игр'), findsOneWidget);
   });
 }

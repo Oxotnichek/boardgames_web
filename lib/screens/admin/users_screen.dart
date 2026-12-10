@@ -39,9 +39,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       }
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(apiLoadErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(apiLoadErrorMessage(e))));
     }
   }
 
@@ -72,10 +71,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                   value: user.role,
                   items: Role.values
                       .map(
-                        (r) => DropdownMenuItem(
-                          value: r,
-                          child: Text(r.label),
-                        ),
+                        (r) => DropdownMenuItem(value: r, child: Text(r.label)),
                       )
                       .toList(growable: false),
                   onChanged: (role) {

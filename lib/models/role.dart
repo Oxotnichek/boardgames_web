@@ -4,18 +4,18 @@ enum Role {
   admin;
 
   int get level => switch (this) {
-        Role.member => 1,
-        Role.staff => 2,
-        Role.admin => 3,
-      };
+    Role.member => 1,
+    Role.staff => 2,
+    Role.admin => 3,
+  };
 
   bool has(Role required) => level >= required.level;
 
   String get label => switch (this) {
-        Role.member => 'Участник',
-        Role.staff => 'Кладовщик',
-        Role.admin => 'Администратор',
-      };
+    Role.member => 'Участник',
+    Role.staff => 'Кладовщик',
+    Role.admin => 'Администратор',
+  };
 
   static Role? tryParse(String? raw) {
     if (raw == null || raw.isEmpty) return null;

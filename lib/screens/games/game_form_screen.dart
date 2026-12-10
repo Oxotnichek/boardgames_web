@@ -88,9 +88,8 @@ class _GameFormScreenState extends State<GameFormScreen> {
     _existing = _isEdit ? results[4] as BoardGame? : null;
 
     if (_isEdit && _existing == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Игра не найдена')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Игра не найдена')));
       context.go('/games');
       return;
     }
@@ -130,10 +129,10 @@ class _GameFormScreenState extends State<GameFormScreen> {
     if (ids.isEmpty) {
       _designerOptions = List<Designer>.from(_allDesigners);
     } else {
-      _designerOptions =
-          _allDesigners.where((d) => ids.contains(d.id)).toList();
-      _designerIds =
-          _designerIds.where((id) => ids.contains(id)).toList();
+      _designerOptions = _allDesigners
+          .where((d) => ids.contains(d.id))
+          .toList();
+      _designerIds = _designerIds.where((id) => ids.contains(id)).toList();
     }
   }
 
@@ -157,23 +156,17 @@ class _GameFormScreenState extends State<GameFormScreen> {
   }
 
   String? _playersRangeValidator(String? _) {
-    final minErr = chainValidators(
-      _minPlayersController.text,
-      [
-        (x) => requiredText(x, fieldName: 'Мин. игроков'),
-        (x) => positiveInt(x, fieldName: 'Мин. игроков'),
-        (x) => intInRange(x, 1, 20, fieldName: 'Мин. игроков'),
-      ],
-    );
+    final minErr = chainValidators(_minPlayersController.text, [
+      (x) => requiredText(x, fieldName: 'Мин. игроков'),
+      (x) => positiveInt(x, fieldName: 'Мин. игроков'),
+      (x) => intInRange(x, 1, 20, fieldName: 'Мин. игроков'),
+    ]);
     if (minErr != null) return minErr;
-    final maxErr = chainValidators(
-      _maxPlayersController.text,
-      [
-        (x) => requiredText(x, fieldName: 'Макс. игроков'),
-        (x) => positiveInt(x, fieldName: 'Макс. игроков'),
-        (x) => intInRange(x, 1, 20, fieldName: 'Макс. игроков'),
-      ],
-    );
+    final maxErr = chainValidators(_maxPlayersController.text, [
+      (x) => requiredText(x, fieldName: 'Макс. игроков'),
+      (x) => positiveInt(x, fieldName: 'Макс. игроков'),
+      (x) => intInRange(x, 1, 20, fieldName: 'Макс. игроков'),
+    ]);
     if (maxErr != null) return maxErr;
     final min = int.parse(_minPlayersController.text.trim());
     final max = int.parse(_maxPlayersController.text.trim());
@@ -182,21 +175,15 @@ class _GameFormScreenState extends State<GameFormScreen> {
   }
 
   String? _stockValidator(String? _) {
-    final totalErr = chainValidators(
-      _stockTotalController.text,
-      [
-        (x) => requiredText(x, fieldName: 'Всего на складе'),
-        (x) => intInRange(x, 0, 100000, fieldName: 'Всего на складе'),
-      ],
-    );
+    final totalErr = chainValidators(_stockTotalController.text, [
+      (x) => requiredText(x, fieldName: 'Всего на складе'),
+      (x) => intInRange(x, 0, 100000, fieldName: 'Всего на складе'),
+    ]);
     if (totalErr != null) return totalErr;
-    final availErr = chainValidators(
-      _stockAvailableController.text,
-      [
-        (x) => requiredText(x, fieldName: 'Доступно'),
-        (x) => intInRange(x, 0, 100000, fieldName: 'Доступно'),
-      ],
-    );
+    final availErr = chainValidators(_stockAvailableController.text, [
+      (x) => requiredText(x, fieldName: 'Доступно'),
+      (x) => intInRange(x, 0, 100000, fieldName: 'Доступно'),
+    ]);
     if (availErr != null) return availErr;
     final total = int.parse(_stockTotalController.text.trim());
     final available = int.parse(_stockAvailableController.text.trim());
@@ -227,8 +214,9 @@ class _GameFormScreenState extends State<GameFormScreen> {
         maxPlayers: int.parse(_maxPlayersController.text.trim()),
         playTimeMinutes: int.parse(_playTimeController.text.trim()),
         ageFrom: int.parse(_ageFromController.text.trim()),
-        complexity:
-            double.parse(_complexityController.text.trim().replaceAll(',', '.')),
+        complexity: double.parse(
+          _complexityController.text.trim().replaceAll(',', '.'),
+        ),
         publisherId: _publisherId!,
         genreIds: List<int>.from(_genreIds),
         designerIds: List<int>.from(_designerIds),
@@ -297,13 +285,10 @@ class _GameFormScreenState extends State<GameFormScreen> {
               onChanged: (_) => _markDirty(),
               validator: (v) =>
                   mergeFieldError('title', _serverFieldErrors) ??
-                  chainValidators(
-                    v,
-                    [
-                      (x) => requiredText(x, fieldName: 'Название'),
-                      (x) => maxLength(x, 200, fieldName: 'Название'),
-                    ],
-                  ),
+                  chainValidators(v, [
+                    (x) => requiredText(x, fieldName: 'Название'),
+                    (x) => maxLength(x, 200, fieldName: 'Название'),
+                  ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -313,11 +298,13 @@ class _GameFormScreenState extends State<GameFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) {
-                if (_skuDuplicateError != null || _serverFieldErrors.containsKey('sku')) {
+                if (_skuDuplicateError != null ||
+                    _serverFieldErrors.containsKey('sku')) {
                   setState(() {
                     _skuDuplicateError = null;
-                    _serverFieldErrors = Map<String, String>.from(_serverFieldErrors)
-                      ..remove('sku');
+                    _serverFieldErrors = Map<String, String>.from(
+                      _serverFieldErrors,
+                    )..remove('sku');
                   });
                 }
                 _markDirty();
@@ -329,26 +316,29 @@ class _GameFormScreenState extends State<GameFormScreen> {
               },
             ),
             const SizedBox(height: 16),
-            TextFormField(
-              controller: _yearController,
-              decoration: const InputDecoration(
-                labelText: 'Год выпуска',
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: TextInputType.number,
-              onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 160),
+              child: TextFormField(
+                controller: _yearController,
+                decoration: const InputDecoration(
+                  labelText: 'Год выпуска',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+                onChanged: (_) => _markDirty(),
+                validator: (v) => chainValidators(v, [
                   (x) => requiredText(x, fieldName: 'Год'),
                   (x) => yearInRange(x, fieldName: 'Год'),
-                ],
+                ]),
               ),
             ),
             const SizedBox(height: 16),
-            Row(
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
               children: [
-                Expanded(
+                SizedBox(
+                  width: 160,
                   child: TextFormField(
                     controller: _minPlayersController,
                     decoration: const InputDecoration(
@@ -359,8 +349,8 @@ class _GameFormScreenState extends State<GameFormScreen> {
                     onChanged: (_) => _markDirty(),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
+                SizedBox(
+                  width: 160,
                   child: TextFormField(
                     controller: _maxPlayersController,
                     decoration: const InputDecoration(
@@ -400,13 +390,10 @@ class _GameFormScreenState extends State<GameFormScreen> {
               ),
               keyboardType: TextInputType.number,
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Время партии'),
-                  (x) => positiveInt(x, fieldName: 'Время партии'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Время партии'),
+                (x) => positiveInt(x, fieldName: 'Время партии'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -417,13 +404,10 @@ class _GameFormScreenState extends State<GameFormScreen> {
               ),
               keyboardType: TextInputType.number,
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Возраст'),
-                  (x) => intInRange(x, 0, 18, fieldName: 'Возраст'),
-                ],
-              ),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Возраст'),
+                (x) => intInRange(x, 0, 18, fieldName: 'Возраст'),
+              ]),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -432,20 +416,22 @@ class _GameFormScreenState extends State<GameFormScreen> {
                 labelText: 'Сложность (1.0–5.0)',
                 border: OutlineInputBorder(),
               ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Сложность'),
-                  (x) => positiveNumber(x, fieldName: 'Сложность'),
-                ],
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
+              onChanged: (_) => _markDirty(),
+              validator: (v) => chainValidators(v, [
+                (x) => requiredText(x, fieldName: 'Сложность'),
+                (x) => positiveNumber(x, fieldName: 'Сложность'),
+              ]),
             ),
             const SizedBox(height: 16),
-            Row(
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
               children: [
-                Expanded(
+                SizedBox(
+                  width: 200,
                   child: TextFormField(
                     controller: _stockTotalController,
                     decoration: const InputDecoration(
@@ -456,8 +442,8 @@ class _GameFormScreenState extends State<GameFormScreen> {
                     onChanged: (_) => _markDirty(),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
+                SizedBox(
+                  width: 160,
                   child: TextFormField(
                     controller: _stockAvailableController,
                     decoration: const InputDecoration(
@@ -523,12 +509,15 @@ class _GameFormScreenState extends State<GameFormScreen> {
                 _genreIds = ids;
                 _markDirty();
               },
-              validator: (ids) =>
-                  (ids == null || ids.isEmpty) ? 'Выберите хотя бы один жанр' : null,
+              validator: (ids) => (ids == null || ids.isEmpty)
+                  ? 'Выберите хотя бы один жанр'
+                  : null,
             ),
             const SizedBox(height: 16),
             MultiIdChipsField(
-              key: ValueKey('designers-$_publisherId-${_designerIds.join(',')}'),
+              key: ValueKey(
+                'designers-$_publisherId-${_designerIds.join(',')}',
+              ),
               label: 'Дизайнеры',
               options: designerOptions,
               initialValue: _designerIds,

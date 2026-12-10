@@ -16,8 +16,7 @@ class GenreDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<GenreRepository>();
-    final canEdit =
-        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
+    final canEdit = canUseCrudForms(context.watch<AuthNotifier>().user!.role);
 
     return AppShell(
       title: 'Карточка жанра',
@@ -61,7 +60,11 @@ class GenreDetailScreen extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 16),
-              Text(genre.description.isEmpty ? 'Описание не задано.' : genre.description),
+              Text(
+                genre.description.isEmpty
+                    ? 'Описание не задано.'
+                    : genre.description,
+              ),
               const SizedBox(height: 24),
               Wrap(
                 spacing: 12,

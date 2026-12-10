@@ -42,14 +42,14 @@ class Publisher {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'country': country,
-        'foundedYear': foundedYear,
-        'city': city,
-        'website': website,
-        if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'country': country,
+    'foundedYear': foundedYear,
+    'city': city,
+    'website': website,
+    if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
+  };
 
   factory Publisher.fromJson(Map<String, dynamic> json) {
     return Publisher(

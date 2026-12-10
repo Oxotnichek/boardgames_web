@@ -31,8 +31,14 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                Text('$value', style: Theme.of(context).textTheme.headlineSmall),
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '$value',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
               ],
             ),
           ],
@@ -60,8 +66,16 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
             children: [
               _statCard('Пользователи', stats.users, Icons.people_outline),
               _statCard('Игры', stats.games, Icons.casino_outlined),
-              _statCard('Участники клуба', stats.members, Icons.groups_outlined),
-              _statCard('Издательства', stats.publishers, Icons.business_outlined),
+              _statCard(
+                'Участники клуба',
+                stats.members,
+                Icons.groups_outlined,
+              ),
+              _statCard(
+                'Издательства',
+                stats.publishers,
+                Icons.business_outlined,
+              ),
             ],
           );
         },

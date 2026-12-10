@@ -8,10 +8,7 @@ class AuthTokens {
   final String accessToken;
   final String refreshToken;
 
-  const AuthTokens({
-    required this.accessToken,
-    required this.refreshToken,
-  });
+  const AuthTokens({required this.accessToken, required this.refreshToken});
 }
 
 class AuthSession {
@@ -57,10 +54,7 @@ class AuthApi {
     return _authRequest(
       () => _dio.post<Map<String, dynamic>>(
         '/auth/login',
-        data: {
-          'username': username,
-          'password': password,
-        },
+        data: {'username': username, 'password': password},
       ),
     );
   }
@@ -129,10 +123,7 @@ class AuthApi {
     });
   }
 
-  Future<AppUser> updateUserRole({
-    required int userId,
-    required Role role,
-  }) {
+  Future<AppUser> updateUserRole({required int userId, required Role role}) {
     return guard(() async {
       final response = await _dio.put<Map<String, dynamic>>(
         '/users/$userId/role',
@@ -179,10 +170,10 @@ class AuthApi {
   }
 
   AuthTokens _tokensFromJson(Map<String, dynamic> json) {
-    final access = json['accessToken'] as String? ??
-        json['access_token'] as String? ??
-        '';
-    final refresh = json['refreshToken'] as String? ??
+    final access =
+        json['accessToken'] as String? ?? json['access_token'] as String? ?? '';
+    final refresh =
+        json['refreshToken'] as String? ??
         json['refresh_token'] as String? ??
         '';
     if (access.isEmpty || refresh.isEmpty) {

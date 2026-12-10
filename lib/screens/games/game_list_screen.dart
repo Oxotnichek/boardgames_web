@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +10,7 @@ import '../../state/board_game_list_notifier.dart';
 import '../../state/load_status.dart';
 import '../../auth/permissions.dart';
 import '../../state/auth_notifier.dart';
+import '../../core/breakpoints.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/forbidden_snackbar.dart';
 import '../../widgets/debounced_search_field.dart';
@@ -17,6 +18,7 @@ import '../../widgets/entity_card_list.dart';
 import '../../widgets/entity_table.dart';
 import '../../widgets/list_states.dart';
 import '../../widgets/pagination_bar.dart';
+import '../../widgets/responsive_dialog.dart';
 
 class GameListScreen extends StatefulWidget {
   final BoardGameQuery initialQuery;
@@ -48,8 +50,7 @@ class _GameListScreenState extends State<GameListScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialQuery.toQueryParameters().toString() !=
         widget.initialQuery.toQueryParameters().toString()) {
-      _yearFromController.text =
-          widget.initialQuery.yearFrom?.toString() ?? '';
+      _yearFromController.text = widget.initialQuery.yearFrom?.toString() ?? '';
       _yearToController.text = widget.initialQuery.yearTo?.toString() ?? '';
       context.read<BoardGameListNotifier>().applyQuery(widget.initialQuery);
     }
@@ -64,27 +65,19 @@ class _GameListScreenState extends State<GameListScreen> {
 
   void _syncUrl(BoardGameQuery query) {
     final params = query.toQueryParameters();
-    final uri = Uri(path: '/games', queryParameters: params.isEmpty ? null : params);
+    final uri = Uri(
+      path: '/games',
+      queryParameters: params.isEmpty ? null : params,
+    );
     context.go(uri.toString());
   }
 
   Future<void> _confirmSoftDelete(BoardGame game) async {
-    final ok = await showDialog<bool>(
+    final ok = await showConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Логическое удаление'),
-        content: Text('Скрыть «${game.title}» из каталога?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить'),
-          ),
-        ],
-      ),
+      title: 'Логическое удаление',
+      message: 'Скрыть «${game.title}» из каталога?',
+      confirmLabel: 'Удалить',
     );
     if (ok == true && mounted) {
       await runWithApiFeedback(
@@ -95,24 +88,11 @@ class _GameListScreenState extends State<GameListScreen> {
   }
 
   Future<void> _confirmHardDelete(BoardGame game) async {
-    final ok = await showDialog<bool>(
+    final ok = await showConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Физическое удаление'),
-        content: Text(
-          'Удалить «${game.title}» навсегда? Восстановить будет нельзя.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить навсегда'),
-          ),
-        ],
-      ),
+      title: 'Физическое удаление',
+      message: 'Удалить «${game.title}» навсегда? Восстановить будет нельзя.',
+      confirmLabel: 'Удалить навсегда',
     );
     if (ok == true && mounted) {
       await runWithApiFeedback(
@@ -125,24 +105,11 @@ class _GameListScreenState extends State<GameListScreen> {
   Future<void> _confirmDeleteSelected() async {
     final notifier = context.read<BoardGameListNotifier>();
     final count = notifier.selected.length;
-    final ok = await showDialog<bool>(
+    final ok = await showConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Удалить выбранные'),
-        content: Text(
-          'Логически удалить выбранные записи ($count)?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить'),
-          ),
-        ],
-      ),
+      title: 'Удалить выбранные',
+      message: 'Логически удалить выбранные записи ($count)?',
+      confirmLabel: 'Удалить',
     );
     if (ok == true && mounted) {
       await runWithApiFeedback(context, () => notifier.deleteSelected());
@@ -152,17 +119,15 @@ class _GameListScreenState extends State<GameListScreen> {
   List<Widget> _rowActions(BoardGame game) {
     final notifier = context.read<BoardGameListNotifier>();
     final role = context.read<AuthNotifier>().user!.role;
-  final staff = canUseCrudForms(role);
+    final staff = canUseCrudForms(role);
     final admin = canHardDelete(role);
     if (game.isDeleted) {
       return [
         if (canRestore(role))
           IconButton(
             tooltip: 'Восстановить',
-            onPressed: () => runWithApiFeedback(
-              context,
-              () => notifier.restore(game.id),
-            ),
+            onPressed: () =>
+                runWithApiFeedback(context, () => notifier.restore(game.id)),
             icon: const Icon(Icons.restore),
           ),
         if (admin)
@@ -205,7 +170,7 @@ class _GameListScreenState extends State<GameListScreen> {
     final notifier = context.watch<BoardGameListNotifier>();
     final role = context.watch<AuthNotifier>().user!.role;
     final query = notifier.query;
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final showTable = useTableLayout(context);
 
     return AppShell(
       title: 'Каталог игр',
@@ -220,9 +185,7 @@ class _GameListScreenState extends State<GameListScreen> {
         if (notifier.hasSelection && canBulkSoftDelete(role))
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Center(
-              child: Text('Выбрано: ${notifier.selected.length}'),
-            ),
+            child: Center(child: Text('Выбрано: ${notifier.selected.length}')),
           ),
         if (notifier.hasSelection)
           IconButton(
@@ -286,9 +249,9 @@ class _GameListScreenState extends State<GameListScreen> {
                     SizedBox(
                       width: 260,
                       child: FutureBuilder(
-                        future: context
-                            .read<PublisherRepository>()
-                            .findAll(includeDeleted: true),
+                        future: context.read<PublisherRepository>().findAll(
+                          includeDeleted: true,
+                        ),
                         builder: (context, snapshot) {
                           final publishers = snapshot.data ?? seedPublishers;
                           return DropdownButtonFormField<int?>(
@@ -399,7 +362,7 @@ class _GameListScreenState extends State<GameListScreen> {
               },
             )
           else ...[
-            if (narrow)
+            if (!showTable)
               EntityCardList<BoardGame>(
                 items: notifier.result.items,
                 idOf: (g) => g.id,
@@ -409,7 +372,8 @@ class _GameListScreenState extends State<GameListScreen> {
                 subtitleOf: (g) =>
                     '${g.year} · ${g.playersLabel} игр. · ${g.playTimeMinutes} мин · SKU ${g.sku}',
                 trailing: _rowActions,
-                onOpen: (g) => () => context.go('/games/${g.id}'),
+                onOpen: (g) =>
+                    () => context.go('/games/${g.id}'),
               )
             else
               EntityTable<BoardGame>(
@@ -434,6 +398,8 @@ class _GameListScreenState extends State<GameListScreen> {
                     sortField: 'title',
                     build: (g) => Text(
                       g.isDeleted ? '${g.title} (удалена)' : g.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   TableColumnSpec(
@@ -470,8 +436,7 @@ class _GameListScreenState extends State<GameListScreen> {
             const SizedBox(height: 16),
             PaginationBar(
               result: notifier.result,
-              onPageChanged: (page) =>
-                  _syncUrl(query.copyWith(page: page)),
+              onPageChanged: (page) => _syncUrl(query.copyWith(page: page)),
               onSizeChanged: (size) =>
                   _syncUrl(query.copyWith(size: size, page: 1)),
             ),

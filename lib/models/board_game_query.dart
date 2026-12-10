@@ -41,10 +41,10 @@ class BoardGameQuery {
     return BoardGameQuery(
       search: search ?? this.search,
       genreId: genreId == _unset ? this.genreId : genreId as int?,
-      publisherId:
-          publisherId == _unset ? this.publisherId : publisherId as int?,
-      designerId:
-          designerId == _unset ? this.designerId : designerId as int?,
+      publisherId: publisherId == _unset
+          ? this.publisherId
+          : publisherId as int?,
+      designerId: designerId == _unset ? this.designerId : designerId as int?,
       yearFrom: yearFrom == _unset ? this.yearFrom : yearFrom as int?,
       yearTo: yearTo == _unset ? this.yearTo : yearTo as int?,
       sortField: sortField ?? this.sortField,
@@ -90,8 +90,8 @@ class BoardGameQuery {
       sortAscending: sortAscending,
       page: int.tryParse(params['page'] ?? '') ?? 1,
       size: int.tryParse(params['size'] ?? '') ?? 10,
-      includeDeleted: params['includeDeleted'] == '1' ||
-          params['includeDeleted'] == 'true',
+      includeDeleted:
+          params['includeDeleted'] == '1' || params['includeDeleted'] == 'true',
     );
   }
 
