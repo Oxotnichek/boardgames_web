@@ -3,24 +3,35 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { URL } = require('url');
 
 const SEED_DIR = path.join(__dirname, 'seed');
 const COLLECTIONS = ['games', 'publishers', 'genres', 'designers', 'members'];
 
+const VALID_ROLES = new Set(['member', 'staff', 'admin']);
+const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
 function parseArgs() {
-  const config = { port: 8080, origin: '*' };
+  const config = { port: 8080, origin: '*', ttl: 900 };
   for (let i = 2; i < process.argv.length; i++) {
     const arg = process.argv[i];
     if (arg === '--port' && process.argv[i + 1]) {
       config.port = Number.parseInt(process.argv[++i], 10);
     } else if (arg === '--origin' && process.argv[i + 1]) {
       config.origin = process.argv[++i];
+    } else if (arg === '--ttl' && process.argv[i + 1]) {
+      config.ttl = Number.parseInt(process.argv[++i], 10);
     } else if (arg.startsWith('--port=')) {
       config.port = Number.parseInt(arg.slice('--port='.length), 10);
     } else if (arg.startsWith('--origin=')) {
       config.origin = arg.slice('--origin='.length);
+    } else if (arg.startsWith('--ttl=')) {
+      config.ttl = Number.parseInt(arg.slice('--ttl='.length), 10);
     }
+  }
+  if (!Number.isFinite(config.ttl) || config.ttl < 1) {
+    config.ttl = 900;
   }
   return config;
 }
@@ -39,6 +50,134 @@ function loadSeed() {
 }
 
 const { store, counters } = loadSeed();
+
+function loadUsers() {
+  const file = path.join(SEED_DIR, 'users.json');
+  const items = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return items.map((u) => structuredClone(u));
+}
+
+let users = loadUsers();
+let userCounter = users.reduce((m, u) => Math.max(m, u.id || 0), 0);
+const accessTokens = new Map();
+const refreshTokens = new Map();
+const loans = [];
+let loanCounter = 0;
+
+function randomToken() {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+function publicUser(u) {
+  return {
+    id: u.id,
+    username: u.username,
+    displayName: u.displayName,
+    role: u.role,
+  };
+}
+
+function findUserByUsername(username) {
+  const norm = (username || '').trim().toLowerCase();
+  return users.find((u) => u.username.toLowerCase() === norm) || null;
+}
+
+function findUserById(id) {
+  return users.find((u) => u.id === id) || null;
+}
+
+function purgeExpiredToken(map, token) {
+  const entry = map.get(token);
+  if (!entry) return null;
+  if (Date.now() > entry.exp) {
+    map.delete(token);
+    return null;
+  }
+  return entry;
+}
+
+function authenticateRequest(req) {
+  const auth = req.headers.authorization;
+  if (!auth || !auth.startsWith('Bearer ')) {
+    return null;
+  }
+  const token = auth.slice('Bearer '.length).trim();
+  const entry = purgeExpiredToken(accessTokens, token);
+  if (!entry) {
+    return null;
+  }
+  return findUserById(entry.userId);
+}
+
+function issueTokenPair(userId, config) {
+  const accessToken = randomToken();
+  const refreshToken = randomToken();
+  const now = Date.now();
+  accessTokens.set(accessToken, { userId, exp: now + config.ttl * 1000 });
+  refreshTokens.set(refreshToken, { userId, exp: now + REFRESH_TTL_MS });
+  return { accessToken, refreshToken };
+}
+
+function validateRegistrationPassword(password) {
+  const errors = {};
+  const pwd = password == null ? '' : String(password);
+  if (pwd.length < 8) {
+    errors.password = 'Пароль: минимум 8 символов';
+    return errors;
+  }
+  const parts = [];
+  if (!/\d/.test(pwd)) {
+    parts.push('нужна цифра');
+  }
+  if (!/[^A-Za-z0-9]/.test(pwd)) {
+    parts.push('нужен спецсимвол');
+  }
+  if (parts.length > 0) {
+    errors.password = `Пароль: ${parts.join(', ')}`;
+  }
+  return errors;
+}
+
+function isStaffOrAdmin(user) {
+  return user.role === 'staff' || user.role === 'admin';
+}
+
+function isAdmin(user) {
+  return user.role === 'admin';
+}
+
+function forbid(logAndSend, message) {
+  logAndSend(403, { message: message || 'Недостаточно прав' });
+}
+
+function collectionMutationAllowed(col, method, rest, subParts, sp, user) {
+  if (method === 'GET') {
+    return true;
+  }
+  const hard = isTruthyParam(sp.get('hard'));
+
+  if (col === 'games' && method === 'POST' && subParts.length === 2 && subParts[1] === 'checkout') {
+    return isStaffOrAdmin(user);
+  }
+
+  if (method === 'POST' && subParts[1] === 'restore') {
+    return isAdmin(user);
+  }
+
+  if (method === 'DELETE' && hard) {
+    return isAdmin(user);
+  }
+
+  if (method === 'POST' && rest === 'bulk-delete') {
+    return isStaffOrAdmin(user);
+  }
+
+  if (method === 'POST' || method === 'PUT' || method === 'DELETE') {
+    return isStaffOrAdmin(user);
+  }
+
+  return true;
+}
 
 function nextId(col) {
   counters[col] += 1;
@@ -485,6 +624,122 @@ const factories = {
   members: defaultMember,
 };
 
+async function handleAuthRequest(req, res, method, pathname, config, logAndSend) {
+  const sub = pathname.slice('/api/auth/'.length);
+
+  if (method === 'POST' && sub === 'register') {
+    let body;
+    try {
+      body = await readBody(req);
+    } catch {
+      logAndSend(400, { message: 'Invalid JSON body' });
+      return;
+    }
+    const errors = {};
+    const username = body?.username == null ? '' : String(body.username).trim();
+    const password = body?.password == null ? '' : String(body.password);
+    if (!username) {
+      errors.username = 'Имя пользователя обязательно';
+    } else if (findUserByUsername(username)) {
+      errors.username = 'Имя пользователя уже занято';
+    }
+    Object.assign(errors, validateRegistrationPassword(password));
+    if (Object.keys(errors).length > 0) {
+      logAndSend(422, { message: 'Validation failed', errors });
+      return;
+    }
+    userCounter += 1;
+    const user = {
+      id: userCounter,
+      username,
+      password,
+      displayName:
+        body.displayName != null && String(body.displayName).trim()
+          ? String(body.displayName).trim()
+          : username,
+      role: 'member',
+    };
+    users.push(user);
+    const tokens = issueTokenPair(user.id, config);
+    logAndSend(201, { ...tokens, user: publicUser(user) });
+    return;
+  }
+
+  if (method === 'POST' && sub === 'login') {
+    let body;
+    try {
+      body = await readBody(req);
+    } catch {
+      logAndSend(400, { message: 'Invalid JSON body' });
+      return;
+    }
+    const user = findUserByUsername(body?.username);
+    if (!user || user.password !== body?.password) {
+      logAndSend(401, { message: 'Неверный логин или пароль' });
+      return;
+    }
+    const tokens = issueTokenPair(user.id, config);
+    logAndSend(200, { ...tokens, user: publicUser(user) });
+    return;
+  }
+
+  if (method === 'POST' && sub === 'refresh') {
+    let body;
+    try {
+      body = await readBody(req);
+    } catch {
+      logAndSend(400, { message: 'Invalid JSON body' });
+      return;
+    }
+    const refreshToken = body?.refreshToken;
+    const entry = refreshToken ? purgeExpiredToken(refreshTokens, refreshToken) : null;
+    if (!entry) {
+      logAndSend(401, { message: 'Неверный или просроченный refresh-токен' });
+      return;
+    }
+    const user = findUserById(entry.userId);
+    if (!user) {
+      refreshTokens.delete(refreshToken);
+      logAndSend(401, { message: 'Неверный или просроченный refresh-токен' });
+      return;
+    }
+    refreshTokens.delete(refreshToken);
+    const tokens = issueTokenPair(user.id, config);
+    logAndSend(200, { ...tokens, user: publicUser(user) });
+    return;
+  }
+
+  if (method === 'POST' && sub === 'logout') {
+    let body = null;
+    try {
+      body = await readBody(req);
+    } catch {
+      body = null;
+    }
+    if (body?.refreshToken) {
+      refreshTokens.delete(body.refreshToken);
+    }
+    logAndSend(200, { ok: true });
+    return;
+  }
+
+  if (method === 'GET' && sub === 'me') {
+    const user = authenticateRequest(req);
+    if (!user) {
+      logAndSend(401, { message: 'Требуется авторизация' });
+      return;
+    }
+    logAndSend(200, publicUser(user));
+    return;
+  }
+
+  logAndSend(404, { message: 'Not found' });
+}
+
+function countActive(col) {
+  return store[col].filter((it) => !it.deletedAt).length;
+}
+
 async function handleRequest(req, res, config) {
   const origin = config.origin;
   const method = req.method || 'GET';
@@ -531,6 +786,97 @@ async function handleRequest(req, res, config) {
     return;
   }
 
+  if (pathname.startsWith('/api/auth/')) {
+    await handleAuthRequest(req, res, method, pathname, config, logAndSend);
+    return;
+  }
+
+  if (!pathname.startsWith('/api/')) {
+    logAndSend(404, { message: 'Not found' });
+    return;
+  }
+
+  const user = authenticateRequest(req);
+  if (!user) {
+    logAndSend(401, { message: 'Требуется авторизация' });
+    return;
+  }
+
+  if (method === 'GET' && pathname === '/api/me/profile') {
+    logAndSend(200, publicUser(user));
+    return;
+  }
+
+  if (method === 'GET' && pathname === '/api/me/loans') {
+    const items = loans
+      .filter((l) => l.userId === user.id)
+      .map((l) => ({
+        ...l,
+        game: findById('games', l.gameId, true),
+      }));
+    logAndSend(200, { items });
+    return;
+  }
+
+  const adminStatsPaths = new Set(['/api/stats', '/api/admin/stats']);
+  if (method === 'GET' && adminStatsPaths.has(pathname)) {
+    if (!isAdmin(user)) {
+      forbid(logAndSend);
+      return;
+    }
+    logAndSend(200, {
+      games: countActive('games'),
+      publishers: countActive('publishers'),
+      genres: countActive('genres'),
+      designers: countActive('designers'),
+      members: countActive('members'),
+      users: users.length,
+    });
+    return;
+  }
+
+  const adminUsersPaths = new Set(['/api/users', '/api/admin/users']);
+  if (method === 'GET' && adminUsersPaths.has(pathname)) {
+    if (!isAdmin(user)) {
+      forbid(logAndSend);
+      return;
+    }
+    logAndSend(200, { items: users.map(publicUser) });
+    return;
+  }
+
+  const userRoleMatch = pathname.match(/^\/api\/(?:admin\/)?users\/(\d+)\/role$/);
+  if ((method === 'PUT' || method === 'PATCH') && userRoleMatch) {
+    if (!isAdmin(user)) {
+      forbid(logAndSend);
+      return;
+    }
+    const targetId = Number.parseInt(userRoleMatch[1], 10);
+    const target = findUserById(targetId);
+    if (!target) {
+      logAndSend(404, { message: 'Not found' });
+      return;
+    }
+    let body;
+    try {
+      body = await readBody(req);
+    } catch {
+      logAndSend(400, { message: 'Invalid JSON body' });
+      return;
+    }
+    const role = body?.role;
+    if (!role || !VALID_ROLES.has(role)) {
+      logAndSend(422, {
+        message: 'Validation failed',
+        errors: { role: 'Роль должна быть member, staff или admin' },
+      });
+      return;
+    }
+    target.role = role;
+    logAndSend(200, publicUser(target));
+    return;
+  }
+
   const apiMatch = pathname.match(/^\/api\/([^/]+)(?:\/(.*))?$/);
   if (!apiMatch) {
     logAndSend(404, { message: 'Not found' });
@@ -542,6 +888,13 @@ async function handleRequest(req, res, config) {
 
   if (!COLLECTIONS.includes(col)) {
     logAndSend(404, { message: 'Not found' });
+    return;
+  }
+
+  const subParts = rest.split('/').filter(Boolean);
+
+  if (!collectionMutationAllowed(col, method, rest, subParts, sp, user)) {
+    forbid(logAndSend);
     return;
   }
 
@@ -566,8 +919,6 @@ async function handleRequest(req, res, config) {
     logAndSend(200, { exists: emailExists('members', email, excludingId) });
     return;
   }
-
-  const subParts = rest.split('/').filter(Boolean);
 
   if (col === 'publishers' && method === 'GET' && subParts.length === 2 && subParts[1] === 'games-count') {
     const pid = Number.parseInt(subParts[0], 10);
@@ -594,7 +945,27 @@ async function handleRequest(req, res, config) {
       logAndSend(409, { message: 'Нет свободных экземпляров' });
       return;
     }
+    let body = null;
+    try {
+      body = await readBody(req);
+    } catch {
+      logAndSend(400, { message: 'Invalid JSON body' });
+      return;
+    }
+    const loanUserId = body?.userId ?? body?.memberUserId ?? null;
     game.stockAvailable -= 1;
+    if (loanUserId != null) {
+      const uid = Number.parseInt(loanUserId, 10);
+      if (!Number.isNaN(uid) && findUserById(uid)) {
+        loanCounter += 1;
+        loans.push({
+          id: loanCounter,
+          userId: uid,
+          gameId: gid,
+          checkedOutAt: new Date().toISOString(),
+        });
+      }
+    }
     logAndSend(200, game);
     return;
   }
@@ -711,12 +1082,12 @@ async function handleRequest(req, res, config) {
     }
 
     if (method === 'DELETE' && subParts.length === 1) {
+      const hard = isTruthyParam(sp.get('hard'));
       const idx = store[col].findIndex((it) => it.id === id);
       if (idx === -1) {
         logAndSend(404, { message: 'Not found' });
         return;
       }
-      const hard = isTruthyParam(sp.get('hard'));
       if (col === 'publishers') {
         const count = gamesCountForPublisher(id);
         if (count > 0) {
@@ -747,7 +1118,9 @@ function startServer() {
     });
   });
   server.listen(config.port, '127.0.0.1', () => {
-    console.log(`Board games mock API on http://127.0.0.1:${config.port} (CORS: ${config.origin})`);
+    console.log(
+      `Board games mock API on http://127.0.0.1:${config.port} (CORS: ${config.origin}, access TTL: ${config.ttl}s)`,
+    );
   });
 }
 

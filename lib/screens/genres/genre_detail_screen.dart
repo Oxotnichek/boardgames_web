@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../repositories/genre_repository.dart';
+import '../../auth/permissions.dart';
+import '../../state/auth_notifier.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/list_states.dart';
 
@@ -14,6 +16,8 @@ class GenreDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<GenreRepository>();
+    final canEdit =
+        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
 
     return AppShell(
       title: 'Карточка жанра',
@@ -66,10 +70,11 @@ class GenreDetailScreen extends StatelessWidget {
                     onPressed: () => context.go('/genres'),
                     child: const Text('К списку'),
                   ),
-                  FilledButton.tonal(
-                    onPressed: () => context.go('/genres/${genre.id}/edit'),
-                    child: const Text('Редактировать'),
-                  ),
+                  if (canEdit)
+                    FilledButton.tonal(
+                      onPressed: () => context.go('/genres/${genre.id}/edit'),
+                      child: const Text('Редактировать'),
+                    ),
                 ],
               ),
             ],

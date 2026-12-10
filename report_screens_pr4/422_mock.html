@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>422 ValidationException</title>
+  <style>
+    body { margin: 0; background: #f6f8f6; font-family: "Segoe UI", Roboto, sans-serif; color: #1b1b1b; }
+    .app { max-width: 720px; margin: 24px auto; background: #fff; border-radius: 12px; padding: 24px 28px 32px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    h1 { font-size: 22px; margin: 0 0 8px; }
+    .sub { color: #5f6368; margin-bottom: 20px; }
+    label { display: block; font-size: 13px; color: #3c4043; margin: 14px 0 6px; }
+    input, select { width: 100%; box-sizing: border-box; border: 1px solid #c4c7c5; border-radius: 8px; padding: 12px 14px; font-size: 15px; }
+    .err input { border-color: #b3261e; }
+    .hint { color: #b3261e; font-size: 12px; margin-top: 6px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .actions { margin-top: 24px; display: flex; gap: 12px; }
+    button { border: 0; border-radius: 20px; padding: 10px 20px; font-size: 14px; cursor: default; }
+    .save { background: #2f6f4e; color: #fff; }
+    .cancel { background: #e8eee9; color: #1b1b1b; }
+    .badge { display: inline-block; background: #fce8e6; color: #b3261e; font-size: 12px; padding: 4px 8px; border-radius: 6px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="badge">HTTP 422 · ValidationException</div>
+    <h1>Новая игра</h1>
+    <div class="sub">Ошибка сервера разложена по полям формы (ключ errors.sku).</div>
+    <label>Название</label>
+    <input value="Дубликат Catan" />
+    <div class="err">
+      <label>SKU</label>
+      <input value="ASM-CAT-002" />
+      <div class="hint">SKU уже занят</div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Год</label>
+        <input value="2024" />
+      </div>
+      <div>
+        <label>Издательство</label>
+        <select><option>Asmodee</option></select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="cancel">Отмена</button>
+      <button class="save">Сохранить</button>
+    </div>
+  </div>
+</body>
+</html>

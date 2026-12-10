@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:boardgames_web/auth/auth_api.dart';
 import 'package:boardgames_web/main.dart';
 import 'package:boardgames_web/repositories/board_game_repository.dart';
 import 'package:boardgames_web/repositories/club_member_repository.dart';
@@ -13,6 +15,7 @@ import 'package:boardgames_web/repositories/persistent_designer_repository.dart'
 import 'package:boardgames_web/repositories/persistent_genre_repository.dart';
 import 'package:boardgames_web/repositories/persistent_publisher_repository.dart';
 import 'package:boardgames_web/repositories/publisher_repository.dart';
+import 'package:boardgames_web/state/auth_notifier.dart';
 import 'package:boardgames_web/state/board_game_list_notifier.dart';
 import 'package:boardgames_web/state/club_member_list_notifier.dart';
 import 'package:boardgames_web/state/designer_list_notifier.dart';
@@ -20,13 +23,17 @@ import 'package:boardgames_web/state/genre_list_notifier.dart';
 import 'package:boardgames_web/state/publisher_list_notifier.dart';
 
 void main() {
-  testWidgets('home screen opens', (tester) async {
+  testWidgets('shows login when not authenticated', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
+    final auth = AuthNotifier(prefs, AuthApi(dio));
+    await auth.restore();
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider<AuthNotifier>.value(value: auth),
           Provider<BoardGameRepository>(
             create: (_) => PersistentBoardGameRepository(prefs),
           ),
@@ -63,11 +70,13 @@ void main() {
                 ClubMemberListNotifier(context.read<ClubMemberRepository>()),
           ),
         ],
-        child: const BoardGamesApp(),
+        child: BoardGamesApp(auth: auth),
       ),
     );
 
-    expect(find.text('Практика 2–3'), findsOneWidget);
-    expect(find.textContaining('Пять сущностей'), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Вход'), findsOneWidget);
+    expect(find.textContaining('Практика 5'), findsOneWidget);
   });
 }

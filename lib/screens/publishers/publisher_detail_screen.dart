@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../repositories/publisher_repository.dart';
+import '../../auth/permissions.dart';
+import '../../state/auth_notifier.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/list_states.dart';
 
@@ -14,6 +16,8 @@ class PublisherDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<PublisherRepository>();
+    final canEdit =
+        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
 
     return AppShell(
       title: 'Карточка издательства',
@@ -69,11 +73,12 @@ class PublisherDetailScreen extends StatelessWidget {
                     onPressed: () => context.go('/publishers'),
                     child: const Text('К списку'),
                   ),
-                  FilledButton.tonal(
-                    onPressed: () =>
-                        context.go('/publishers/${publisher.id}/edit'),
-                    child: const Text('Редактировать'),
-                  ),
+                  if (canEdit)
+                    FilledButton.tonal(
+                      onPressed: () =>
+                          context.go('/publishers/${publisher.id}/edit'),
+                      child: const Text('Редактировать'),
+                    ),
                   FilledButton.tonal(
                     onPressed: () => context.go(
                       Uri(

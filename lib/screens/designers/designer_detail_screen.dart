@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../repositories/designer_repository.dart';
+import '../../auth/permissions.dart';
+import '../../state/auth_notifier.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/list_states.dart';
 
@@ -14,6 +16,8 @@ class DesignerDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<DesignerRepository>();
+    final canEdit =
+        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
 
     return AppShell(
       title: 'Карточка дизайнера',
@@ -68,11 +72,12 @@ class DesignerDetailScreen extends StatelessWidget {
                     onPressed: () => context.go('/designers'),
                     child: const Text('К списку'),
                   ),
-                  FilledButton.tonal(
-                    onPressed: () =>
-                        context.go('/designers/${designer.id}/edit'),
-                    child: const Text('Редактировать'),
-                  ),
+                  if (canEdit)
+                    FilledButton.tonal(
+                      onPressed: () =>
+                          context.go('/designers/${designer.id}/edit'),
+                      child: const Text('Редактировать'),
+                    ),
                 ],
               ),
             ],

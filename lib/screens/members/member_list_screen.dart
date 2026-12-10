@@ -6,7 +6,10 @@ import '../../models/club_member.dart';
 import '../../models/club_member_query.dart';
 import '../../state/club_member_list_notifier.dart';
 import '../../state/load_status.dart';
+import '../../auth/permissions.dart';
+import '../../state/auth_notifier.dart';
 import '../../widgets/app_shell.dart';
+import '../../widgets/forbidden_snackbar.dart';
 import '../../widgets/debounced_search_field.dart';
 import '../../widgets/entity_card_list.dart';
 import '../../widgets/entity_table.dart';
@@ -60,18 +63,29 @@ class _MemberListScreenState extends State<MemberListScreen> {
 
   List<Widget> _rowActions(ClubMember member) {
     final notifier = context.read<ClubMemberListNotifier>();
+    final role = context.read<AuthNotifier>().user!.role;
+    final staff = canUseCrudForms(role);
+    final admin = canHardDelete(role);
     if (member.isDeleted) {
       return [
-        IconButton(
-          tooltip: 'Восстановить',
-          onPressed: () => notifier.restore(member.id),
-          icon: const Icon(Icons.restore),
-        ),
-        IconButton(
-          tooltip: 'Удалить навсегда',
-          onPressed: () => notifier.hardDelete(member.id),
-          icon: const Icon(Icons.delete_forever),
-        ),
+        if (canRestore(role))
+          IconButton(
+            tooltip: 'Восстановить',
+            onPressed: () => runWithApiFeedback(
+              context,
+              () => notifier.restore(member.id),
+            ),
+            icon: const Icon(Icons.restore),
+          ),
+        if (admin)
+          IconButton(
+            tooltip: 'Удалить навсегда',
+            onPressed: () => runWithApiFeedback(
+              context,
+              () => notifier.hardDelete(member.id),
+            ),
+            icon: const Icon(Icons.delete_forever),
+          ),
       ];
     }
     return [
@@ -80,32 +94,40 @@ class _MemberListScreenState extends State<MemberListScreen> {
         onPressed: () => context.go('/members/${member.id}'),
         icon: const Icon(Icons.visibility_outlined),
       ),
-      IconButton(
-        tooltip: 'Редактировать',
-        onPressed: () => context.go('/members/${member.id}/edit'),
-        icon: const Icon(Icons.edit_outlined),
-      ),
-      IconButton(
-        tooltip: 'Логическое удаление',
-        onPressed: () => notifier.softDelete(member.id),
-        icon: const Icon(Icons.delete_outline),
-      ),
+      if (staff)
+        IconButton(
+          tooltip: 'Редактировать',
+          onPressed: () => context.go('/members/${member.id}/edit'),
+          icon: const Icon(Icons.edit_outlined),
+        ),
+      if (canSoftDelete(role))
+        IconButton(
+          tooltip: 'Логическое удаление',
+          onPressed: () => runWithApiFeedback(
+            context,
+            () => notifier.softDelete(member.id),
+          ),
+          icon: const Icon(Icons.delete_outline),
+        ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     final notifier = context.watch<ClubMemberListNotifier>();
+    final role = context.watch<AuthNotifier>().user!.role;
     final query = notifier.query;
     final narrow = MediaQuery.sizeOf(context).width < 600;
 
     return AppShell(
       title: 'Участники клуба',
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go('/members/new'),
-        icon: const Icon(Icons.add),
-        label: const Text('Добавить'),
-      ),
+      floatingActionButton: canUseCrudForms(role)
+          ? FloatingActionButton.extended(
+              onPressed: () => context.go('/members/new'),
+              icon: const Icon(Icons.add),
+              label: const Text('Добавить'),
+            )
+          : null,
       actions: [
         IconButton(
           tooltip: 'Симулировать ошибку',

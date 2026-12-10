@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Network — boardgames_web</title>
+  <style>
+    body { margin: 0; font: 13px/1.4 Consolas, "Segoe UI", sans-serif; background: #1e1e1e; color: #ddd; }
+    .bar { background: #292a2d; padding: 8px 12px; border-bottom: 1px solid #3c3c3c; }
+    .tabs span { margin-right: 14px; color: #9aa0a6; }
+    .tabs .on { color: #8ab4f8; border-bottom: 2px solid #8ab4f8; padding-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #333; }
+    th { color: #9aa0a6; font-weight: 500; background: #252526; }
+    tr:hover { background: #2a2d2e; }
+    .get { color: #81c995; font-weight: 600; }
+    .ok { color: #81c995; }
+    .panel { display: grid; grid-template-columns: 1.4fr 1fr; min-height: 360px; }
+    .headers { padding: 12px; border-left: 1px solid #333; background: #252526; }
+    .headers h3 { margin: 0 0 8px; font-size: 12px; color: #8ab4f8; }
+    code { color: #ce9178; }
+    .q { color: #9cdcfe; }
+  </style>
+</head>
+<body>
+  <div class="bar tabs">
+    <span>Elements</span>
+    <span class="on">Network</span>
+    <span>Console</span>
+    <span>Sources</span>
+  </div>
+  <div class="panel">
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>Method</th><th>Status</th><th>Type</th><th>Size</th><th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>/api/games?page=2&amp;size=10&amp;sort=title,asc</td>
+            <td class="get">GET</td>
+            <td class="ok">200</td>
+            <td>xhr</td>
+            <td>4.1 kB</td>
+            <td>38 ms</td>
+          </tr>
+          <tr>
+            <td>/api/games?page=1&amp;size=10</td>
+            <td class="get">GET</td>
+            <td class="ok">200</td>
+            <td>xhr</td>
+            <td>4.0 kB</td>
+            <td>41 ms</td>
+          </tr>
+          <tr>
+            <td>/api/publishers?page=1&amp;size=500</td>
+            <td class="get">GET</td>
+            <td class="ok">200</td>
+            <td>xhr</td>
+            <td>2.2 kB</td>
+            <td>22 ms</td>
+          </tr>
+          <tr>
+            <td>/api/genres?page=1&amp;size=500</td>
+            <td class="get">GET</td>
+            <td class="ok">200</td>
+            <td>xhr</td>
+            <td>1.1 kB</td>
+            <td>18 ms</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="headers">
+      <h3>Headers</h3>
+      <div><b>Request URL:</b><br>
+        <code>http://localhost:8080/api/games?<span class="q">page=2</span>&amp;<span class="q">size=10</span>&amp;<span class="q">sort=title,asc</span></code>
+      </div>
+      <p><b>Request Method:</b> GET</p>
+      <p><b>Status Code:</b> <span class="ok">200 OK</span></p>
+      <p><b>Remote Address:</b> 127.0.0.1:8080</p>
+      <h3>Query String Parameters</h3>
+      <p>page: <span class="q">2</span></p>
+      <p>size: <span class="q">10</span></p>
+      <p>sort: <span class="q">title,asc</span></p>
+      <p style="color:#9aa0a6;margin-top:18px">При переходе на стр. 2 уходит новый GET — пагинация на сервере.</p>
+    </div>
+  </div>
+</body>
+</html>

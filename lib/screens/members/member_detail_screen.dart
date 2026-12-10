@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../repositories/club_member_repository.dart';
+import '../../auth/permissions.dart';
+import '../../state/auth_notifier.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/list_states.dart';
 
@@ -26,6 +28,8 @@ class MemberDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<ClubMemberRepository>();
+    final canEdit =
+        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
 
     return AppShell(
       title: 'Карточка участника',
@@ -93,10 +97,12 @@ class MemberDetailScreen extends StatelessWidget {
                     onPressed: () => context.go('/members'),
                     child: const Text('К списку'),
                   ),
-                  FilledButton.tonal(
-                    onPressed: () => context.go('/members/${member.id}/edit'),
-                    child: const Text('Редактировать'),
-                  ),
+                  if (canEdit)
+                    FilledButton.tonal(
+                      onPressed: () =>
+                          context.go('/members/${member.id}/edit'),
+                      child: const Text('Редактировать'),
+                    ),
                 ],
               ),
             ],

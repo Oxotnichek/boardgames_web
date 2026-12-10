@@ -1,5 +1,24 @@
 ﻿import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../auth/permissions.dart';
+import '../models/role.dart';
+import '../state/auth_notifier.dart';
+
+class _NavItem {
+  final String path;
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+
+  const _NavItem({
+    required this.path,
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+  });
+}
 
 class AppShell extends StatelessWidget {
   final String title;
@@ -15,97 +34,112 @@ class AppShell extends StatelessWidget {
     this.floatingActionButton,
   });
 
-  int _selectedIndex(String location) {
-    if (location.startsWith('/designers')) return 1;
-    if (location.startsWith('/genres')) return 2;
-    if (location.startsWith('/publishers')) return 3;
-    if (location.startsWith('/members')) return 4;
-    if (location.startsWith('/games')) return 0;
+  List<_NavItem> _navItems(AuthNotifier auth) {
+    final items = <_NavItem>[
+      const _NavItem(
+        path: '/games',
+        label: 'Игры',
+        icon: Icons.casino_outlined,
+        selectedIcon: Icons.casino,
+      ),
+      const _NavItem(
+        path: '/designers',
+        label: 'Дизайнеры',
+        icon: Icons.brush_outlined,
+        selectedIcon: Icons.brush,
+      ),
+      const _NavItem(
+        path: '/genres',
+        label: 'Жанры',
+        icon: Icons.category_outlined,
+        selectedIcon: Icons.category,
+      ),
+      const _NavItem(
+        path: '/publishers',
+        label: 'Издательства',
+        icon: Icons.business_outlined,
+        selectedIcon: Icons.business,
+      ),
+    ];
+    if (canAccessMembers(auth.user?.role ?? Role.member)) {
+      items.add(
+        const _NavItem(
+          path: '/members',
+          label: 'Участники',
+          icon: Icons.groups_outlined,
+          selectedIcon: Icons.groups,
+        ),
+      );
+    }
+    return items;
+  }
+
+  int _selectedIndex(String location, List<_NavItem> items) {
+    for (var i = 0; i < items.length; i++) {
+      if (location.startsWith(items[i].path)) return i;
+    }
     return -1;
   }
 
   @override
   Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).uri.toString();
-    final selected = _selectedIndex(location);
+    final auth = context.watch<AuthNotifier>();
+    final location = GoRouterState.of(context).uri.path;
+    final items = _navItems(auth);
+    final selected = _selectedIndex(location, items);
     final wide = MediaQuery.sizeOf(context).width >= 900;
+    final user = auth.user;
 
-    final destinations = const [
-      NavigationDestination(
-        icon: Icon(Icons.casino_outlined),
-        selectedIcon: Icon(Icons.casino),
-        label: 'Игры',
+    final authActions = <Widget>[
+      if (user != null)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Center(
+            child: Text(
+              '${user.displayName} · ${user.role.label}',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+        ),
+      IconButton(
+        tooltip: 'Мой профиль',
+        onPressed: () => context.go('/my'),
+        icon: const Icon(Icons.badge_outlined),
       ),
-      NavigationDestination(
-        icon: Icon(Icons.brush_outlined),
-        selectedIcon: Icon(Icons.brush),
-        label: 'Дизайнеры',
-      ),
-      NavigationDestination(
-        icon: Icon(Icons.category_outlined),
-        selectedIcon: Icon(Icons.category),
-        label: 'Жанры',
-      ),
-      NavigationDestination(
-        icon: Icon(Icons.business_outlined),
-        selectedIcon: Icon(Icons.business),
-        label: 'Издательства',
-      ),
-      NavigationDestination(
-        icon: Icon(Icons.groups_outlined),
-        selectedIcon: Icon(Icons.groups),
-        label: 'Участники',
+      if (canAccessAdminUsers(user?.role ?? Role.member))
+        IconButton(
+          tooltip: 'Пользователи',
+          onPressed: () => context.go('/admin/users'),
+          icon: const Icon(Icons.admin_panel_settings_outlined),
+        ),
+      if (canAccessAdminStats(user?.role ?? Role.member))
+        IconButton(
+          tooltip: 'Статистика',
+          onPressed: () => context.go('/admin/stats'),
+          icon: const Icon(Icons.insights_outlined),
+        ),
+      IconButton(
+        tooltip: 'Выход',
+        onPressed: () async {
+          await auth.logout();
+          if (context.mounted) context.go('/login');
+        },
+        icon: const Icon(Icons.logout),
       ),
     ];
 
-    void onSelect(int index) {
-      switch (index) {
-        case 0:
-          context.go('/games');
-        case 1:
-          context.go('/designers');
-        case 2:
-          context.go('/genres');
-        case 3:
-          context.go('/publishers');
-        case 4:
-          context.go('/members');
-      }
-    }
-
-    final railDestinations = const [
-      NavigationRailDestination(
-        icon: Icon(Icons.casino_outlined),
-        selectedIcon: Icon(Icons.casino),
-        label: Text('Игры'),
-      ),
-      NavigationRailDestination(
-        icon: Icon(Icons.brush_outlined),
-        selectedIcon: Icon(Icons.brush),
-        label: Text('Дизайнеры'),
-      ),
-      NavigationRailDestination(
-        icon: Icon(Icons.category_outlined),
-        selectedIcon: Icon(Icons.category),
-        label: Text('Жанры'),
-      ),
-      NavigationRailDestination(
-        icon: Icon(Icons.business_outlined),
-        selectedIcon: Icon(Icons.business),
-        label: Text('Издательства'),
-      ),
-      NavigationRailDestination(
-        icon: Icon(Icons.groups_outlined),
-        selectedIcon: Icon(Icons.groups),
-        label: Text('Участники'),
-      ),
+    final mergedActions = [
+      ...?actions,
+      ...authActions,
     ];
+
+    void onSelect(int index) => context.go(items[index].path);
 
     if (wide) {
       return Scaffold(
         appBar: AppBar(
           title: Text(title),
-          actions: actions,
+          actions: mergedActions,
         ),
         floatingActionButton: floatingActionButton,
         body: Row(
@@ -114,7 +148,15 @@ class AppShell extends StatelessWidget {
               selectedIndex: selected < 0 ? 0 : selected,
               onDestinationSelected: onSelect,
               labelType: NavigationRailLabelType.all,
-              destinations: railDestinations,
+              destinations: items
+                  .map(
+                    (e) => NavigationRailDestination(
+                      icon: Icon(e.icon),
+                      selectedIcon: Icon(e.selectedIcon),
+                      label: Text(e.label),
+                    ),
+                  )
+                  .toList(growable: false),
             ),
             const VerticalDivider(width: 1),
             Expanded(child: body),
@@ -126,14 +168,22 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
-        actions: actions,
+        actions: mergedActions,
       ),
       floatingActionButton: floatingActionButton,
       body: body,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? 0 : selected,
         onDestinationSelected: onSelect,
-        destinations: destinations,
+        destinations: items
+            .map(
+              (e) => NavigationDestination(
+                icon: Icon(e.icon),
+                selectedIcon: Icon(e.selectedIcon),
+                label: e.label,
+              ),
+            )
+            .toList(growable: false),
       ),
     );
   }

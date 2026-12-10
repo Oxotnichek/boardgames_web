@@ -1,8 +1,11 @@
 ﻿import 'package:dio/dio.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'auth/auth_api.dart';
 import 'core/api_client.dart';
 import 'repositories/api_board_game_repository.dart';
 import 'repositories/api_club_member_repository.dart';
@@ -15,20 +18,37 @@ import 'repositories/designer_repository.dart';
 import 'repositories/genre_repository.dart';
 import 'repositories/publisher_repository.dart';
 import 'router.dart';
+import 'state/auth_notifier.dart';
 import 'state/board_game_list_notifier.dart';
 import 'state/club_member_list_notifier.dart';
 import 'state/designer_list_notifier.dart';
 import 'state/genre_list_notifier.dart';
 import 'state/publisher_list_notifier.dart';
+import 'widgets/inactivity_watcher.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
 
+  final prefs = await SharedPreferences.getInstance();
+  late AuthNotifier auth;
+  final dio = buildDio(
+    tokenProvider: () => auth.accessToken,
+    onUnauthorizedRefresh: () => auth.refreshTokens(),
+    onRefreshFailed: () {
+      auth.logout();
+    },
+  );
+  final authApi = AuthApi(dio);
+  auth = AuthNotifier(prefs, authApi);
+  await auth.restore();
+
   runApp(
     MultiProvider(
       providers: [
-        Provider<Dio>(create: (_) => buildDio()),
+        ChangeNotifierProvider<AuthNotifier>.value(value: auth),
+        Provider<Dio>.value(value: dio),
+        Provider<AuthApi>.value(value: authApi),
         ProxyProvider<Dio, BoardGameRepository>(
           update: (context, dio, previous) => ApiBoardGameRepository(dio),
         ),
@@ -65,27 +85,74 @@ Future<void> main() async {
               ClubMemberListNotifier(context.read<ClubMemberRepository>()),
         ),
       ],
-      child: const BoardGamesApp(),
+      child: BoardGamesApp(auth: auth),
     ),
   );
 }
 
-class BoardGamesApp extends StatelessWidget {
-  const BoardGamesApp({super.key});
+class BoardGamesApp extends StatefulWidget {
+  final AuthNotifier auth;
+
+  const BoardGamesApp({super.key, required this.auth});
+
+  @override
+  State<BoardGamesApp> createState() => _BoardGamesAppState();
+}
+
+class _BoardGamesAppState extends State<BoardGamesApp> {
+  late final GoRouter _router = buildRouter(widget.auth);
+  bool _warnDialogOpen = false;
+
+  Future<void> _onInactivityWarn() async {
+    if (_warnDialogOpen || !mounted) return;
+    _warnDialogOpen = true;
+    await showInactivityWarningDialog(context);
+    _warnDialogOpen = false;
+  }
+
+  Future<void> _onInactivityTimeout() async {
+    await widget.auth.logout();
+    if (mounted) {
+      _router.go('/login');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Каталог настольных игр',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2F6F4E),
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-      ),
-      routerConfig: appRouter,
+    return Consumer<AuthNotifier>(
+      builder: (context, auth, _) {
+        Widget child = MaterialApp.router(
+          title: 'Каталог настольных игр',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF2F6F4E),
+              brightness: Brightness.light,
+            ),
+            useMaterial3: true,
+          ),
+          routerConfig: _router,
+        );
+
+        if (auth.isAuthenticated) {
+          child = InactivityWatcher(
+            auth: auth,
+            onWarn: _onInactivityWarn,
+            onTimeout: _onInactivityTimeout,
+            child: child,
+          );
+        }
+
+        if (auth.restoring) {
+          child = const MaterialApp(
+            home: Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
+          );
+        }
+
+        return child;
+      },
     );
   }
 }

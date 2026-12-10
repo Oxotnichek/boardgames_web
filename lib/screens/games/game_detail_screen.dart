@@ -9,6 +9,8 @@ import '../../models/publisher.dart';
 import '../../repositories/board_game_repository.dart';
 import '../../repositories/designer_repository.dart';
 import '../../repositories/publisher_repository.dart';
+import '../../auth/permissions.dart';
+import '../../state/auth_notifier.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/list_states.dart';
 
@@ -64,6 +66,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final canEdit =
+        canUseCrudForms(context.watch<AuthNotifier>().user!.role);
     return AppShell(
       title: 'Карточка игры',
       body: FutureBuilder<
@@ -142,10 +146,11 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                     onPressed: () => context.go('/games'),
                     child: const Text('К списку'),
                   ),
-                  FilledButton.tonal(
-                    onPressed: () => context.go('/games/${game.id}/edit'),
-                    child: const Text('Редактировать'),
-                  ),
+                  if (canEdit)
+                    FilledButton.tonal(
+                      onPressed: () => context.go('/games/${game.id}/edit'),
+                      child: const Text('Редактировать'),
+                    ),
                   if (publisher != null)
                     FilledButton.tonal(
                       onPressed: () =>

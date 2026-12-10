@@ -6,7 +6,10 @@ import '../../models/genre.dart';
 import '../../models/genre_query.dart';
 import '../../state/genre_list_notifier.dart';
 import '../../state/load_status.dart';
+import '../../auth/permissions.dart';
+import '../../state/auth_notifier.dart';
 import '../../widgets/app_shell.dart';
+import '../../widgets/forbidden_snackbar.dart';
 import '../../widgets/debounced_search_field.dart';
 import '../../widgets/entity_card_list.dart';
 import '../../widgets/entity_table.dart';
@@ -51,18 +54,29 @@ class _GenreListScreenState extends State<GenreListScreen> {
 
   List<Widget> _rowActions(Genre genre) {
     final notifier = context.read<GenreListNotifier>();
+    final role = context.read<AuthNotifier>().user!.role;
+    final staff = canUseCrudForms(role);
+    final admin = canHardDelete(role);
     if (genre.isDeleted) {
       return [
-        IconButton(
-          tooltip: 'Восстановить',
-          onPressed: () => notifier.restore(genre.id),
-          icon: const Icon(Icons.restore),
-        ),
-        IconButton(
-          tooltip: 'Удалить навсегда',
-          onPressed: () => notifier.hardDelete(genre.id),
-          icon: const Icon(Icons.delete_forever),
-        ),
+        if (canRestore(role))
+          IconButton(
+            tooltip: 'Восстановить',
+            onPressed: () => runWithApiFeedback(
+              context,
+              () => notifier.restore(genre.id),
+            ),
+            icon: const Icon(Icons.restore),
+          ),
+        if (admin)
+          IconButton(
+            tooltip: 'Удалить навсегда',
+            onPressed: () => runWithApiFeedback(
+              context,
+              () => notifier.hardDelete(genre.id),
+            ),
+            icon: const Icon(Icons.delete_forever),
+          ),
       ];
     }
     return [
@@ -71,32 +85,40 @@ class _GenreListScreenState extends State<GenreListScreen> {
         onPressed: () => context.go('/genres/${genre.id}'),
         icon: const Icon(Icons.visibility_outlined),
       ),
-      IconButton(
-        tooltip: 'Редактировать',
-        onPressed: () => context.go('/genres/${genre.id}/edit'),
-        icon: const Icon(Icons.edit_outlined),
-      ),
-      IconButton(
-        tooltip: 'Логическое удаление',
-        onPressed: () => notifier.softDelete(genre.id),
-        icon: const Icon(Icons.delete_outline),
-      ),
+      if (staff)
+        IconButton(
+          tooltip: 'Редактировать',
+          onPressed: () => context.go('/genres/${genre.id}/edit'),
+          icon: const Icon(Icons.edit_outlined),
+        ),
+      if (canSoftDelete(role))
+        IconButton(
+          tooltip: 'Логическое удаление',
+          onPressed: () => runWithApiFeedback(
+            context,
+            () => notifier.softDelete(genre.id),
+          ),
+          icon: const Icon(Icons.delete_outline),
+        ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     final notifier = context.watch<GenreListNotifier>();
+    final role = context.watch<AuthNotifier>().user!.role;
     final query = notifier.query;
     final narrow = MediaQuery.sizeOf(context).width < 600;
 
     return AppShell(
       title: 'Жанры',
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go('/genres/new'),
-        icon: const Icon(Icons.add),
-        label: const Text('Добавить'),
-      ),
+      floatingActionButton: canUseCrudForms(role)
+          ? FloatingActionButton.extended(
+              onPressed: () => context.go('/genres/new'),
+              icon: const Icon(Icons.add),
+              label: const Text('Добавить'),
+            )
+          : null,
       actions: [
         IconButton(
           tooltip: 'Симулировать ошибку',

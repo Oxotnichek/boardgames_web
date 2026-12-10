@@ -6,7 +6,10 @@ import '../../models/designer.dart';
 import '../../models/designer_query.dart';
 import '../../state/designer_list_notifier.dart';
 import '../../state/load_status.dart';
+import '../../auth/permissions.dart';
+import '../../state/auth_notifier.dart';
 import '../../widgets/app_shell.dart';
+import '../../widgets/forbidden_snackbar.dart';
 import '../../widgets/debounced_search_field.dart';
 import '../../widgets/entity_card_list.dart';
 import '../../widgets/entity_table.dart';
@@ -80,7 +83,10 @@ class _DesignerListScreenState extends State<DesignerListScreen> {
       ),
     );
     if (ok == true && mounted) {
-      await context.read<DesignerListNotifier>().softDelete(designer.id);
+      await runWithApiFeedback(
+        context,
+        () => context.read<DesignerListNotifier>().softDelete(designer.id),
+      );
     }
   }
 
@@ -103,24 +109,35 @@ class _DesignerListScreenState extends State<DesignerListScreen> {
       ),
     );
     if (ok == true && mounted) {
-      await context.read<DesignerListNotifier>().hardDelete(designer.id);
+      await runWithApiFeedback(
+        context,
+        () => context.read<DesignerListNotifier>().hardDelete(designer.id),
+      );
     }
   }
 
   List<Widget> _rowActions(Designer designer) {
     final notifier = context.read<DesignerListNotifier>();
+    final role = context.read<AuthNotifier>().user!.role;
+    final staff = canUseCrudForms(role);
+    final admin = canHardDelete(role);
     if (designer.isDeleted) {
       return [
-        IconButton(
-          tooltip: 'Восстановить',
-          onPressed: () => notifier.restore(designer.id),
-          icon: const Icon(Icons.restore),
-        ),
-        IconButton(
-          tooltip: 'Удалить навсегда',
-          onPressed: () => _confirmHardDelete(designer),
-          icon: const Icon(Icons.delete_forever),
-        ),
+        if (canRestore(role))
+          IconButton(
+            tooltip: 'Восстановить',
+            onPressed: () => runWithApiFeedback(
+              context,
+              () => notifier.restore(designer.id),
+            ),
+            icon: const Icon(Icons.restore),
+          ),
+        if (admin)
+          IconButton(
+            tooltip: 'Удалить навсегда',
+            onPressed: () => _confirmHardDelete(designer),
+            icon: const Icon(Icons.delete_forever),
+          ),
       ];
     }
     return [
@@ -129,37 +146,43 @@ class _DesignerListScreenState extends State<DesignerListScreen> {
         onPressed: () => context.go('/designers/${designer.id}'),
         icon: const Icon(Icons.visibility_outlined),
       ),
-      IconButton(
-        tooltip: 'Редактировать',
-        onPressed: () => context.go('/designers/${designer.id}/edit'),
-        icon: const Icon(Icons.edit_outlined),
-      ),
-      IconButton(
-        tooltip: 'Логическое удаление',
-        onPressed: () => _confirmSoftDelete(designer),
-        icon: const Icon(Icons.delete_outline),
-      ),
-      IconButton(
-        tooltip: 'Физическое удаление',
-        onPressed: () => _confirmHardDelete(designer),
-        icon: const Icon(Icons.delete_forever),
-      ),
+      if (staff)
+        IconButton(
+          tooltip: 'Редактировать',
+          onPressed: () => context.go('/designers/${designer.id}/edit'),
+          icon: const Icon(Icons.edit_outlined),
+        ),
+      if (canSoftDelete(role))
+        IconButton(
+          tooltip: 'Логическое удаление',
+          onPressed: () => _confirmSoftDelete(designer),
+          icon: const Icon(Icons.delete_outline),
+        ),
+      if (admin)
+        IconButton(
+          tooltip: 'Физическое удаление',
+          onPressed: () => _confirmHardDelete(designer),
+          icon: const Icon(Icons.delete_forever),
+        ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     final notifier = context.watch<DesignerListNotifier>();
+    final role = context.watch<AuthNotifier>().user!.role;
     final query = notifier.query;
     final narrow = MediaQuery.sizeOf(context).width < 600;
 
     return AppShell(
       title: 'Дизайнеры',
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go('/designers/new'),
-        icon: const Icon(Icons.add),
-        label: const Text('Добавить'),
-      ),
+      floatingActionButton: canUseCrudForms(role)
+          ? FloatingActionButton.extended(
+              onPressed: () => context.go('/designers/new'),
+              icon: const Icon(Icons.add),
+              label: const Text('Добавить'),
+            )
+          : null,
       actions: [
         IconButton(
           tooltip: 'Симулировать ошибку',

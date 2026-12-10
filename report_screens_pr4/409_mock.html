@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>409 ConflictException</title>
+  <style>
+    body { margin: 0; background: #f6f8f6; font-family: "Segoe UI", Roboto, sans-serif; }
+    .shell { max-width: 960px; margin: 20px auto; background: #fff; min-height: 420px; border-radius: 12px; position: relative; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 20px; }
+    h1 { font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e8eaed; font-size: 14px; }
+    .snack {
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: 28px;
+      background: #323232; color: #fff; padding: 14px 22px; border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.25); font-size: 14px; max-width: 90%;
+    }
+    .badge { display: inline-block; background: #fff3e0; color: #e65100; font-size: 12px; padding: 4px 8px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="badge">HTTP 409 · ConflictException</div>
+    <h1>Издательства</h1>
+    <p>Попытка физического удаления издательства со связанными играми.</p>
+    <table>
+      <thead><tr><th>Название</th><th>Страна</th><th>Год</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Asmodee</td><td>France</td><td>1999</td><td>🗑</td></tr>
+        <tr><td>Days of Wonder</td><td>USA</td><td>2002</td><td>🗑</td></tr>
+      </tbody>
+    </table>
+    <div class="snack">У издательства есть связанные игры (7)</div>
+  </div>
+</body>
+</html>

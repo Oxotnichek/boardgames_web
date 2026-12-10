@@ -8,7 +8,10 @@ import '../../models/publisher_query.dart';
 import '../../repositories/board_game_repository.dart';
 import '../../state/load_status.dart';
 import '../../state/publisher_list_notifier.dart';
+import '../../auth/permissions.dart';
+import '../../state/auth_notifier.dart';
 import '../../widgets/app_shell.dart';
+import '../../widgets/forbidden_snackbar.dart';
 import '../../widgets/debounced_search_field.dart';
 import '../../widgets/entity_card_list.dart';
 import '../../widgets/entity_table.dart';
@@ -125,7 +128,10 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
       ),
     );
     if (ok == true && mounted) {
-      await context.read<PublisherListNotifier>().softDelete(publisher.id);
+      await runWithApiFeedback(
+        context,
+        () => context.read<PublisherListNotifier>().softDelete(publisher.id),
+      );
     }
   }
 
@@ -186,24 +192,32 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
       ),
     );
     if (ok == true && mounted) {
-      await notifier.deleteSelected();
+      await runWithApiFeedback(context, () => notifier.deleteSelected());
     }
   }
 
   List<Widget> _rowActions(Publisher publisher) {
     final notifier = context.read<PublisherListNotifier>();
+    final role = context.read<AuthNotifier>().user!.role;
+    final staff = canUseCrudForms(role);
+    final admin = canHardDelete(role);
     if (publisher.isDeleted) {
       return [
-        IconButton(
-          tooltip: 'Восстановить',
-          onPressed: () => notifier.restore(publisher.id),
-          icon: const Icon(Icons.restore),
-        ),
-        IconButton(
-          tooltip: 'Удалить навсегда',
-          onPressed: () => _confirmHardDelete(publisher),
-          icon: const Icon(Icons.delete_forever),
-        ),
+        if (canRestore(role))
+          IconButton(
+            tooltip: 'Восстановить',
+            onPressed: () => runWithApiFeedback(
+              context,
+              () => notifier.restore(publisher.id),
+            ),
+            icon: const Icon(Icons.restore),
+          ),
+        if (admin)
+          IconButton(
+            tooltip: 'Удалить навсегда',
+            onPressed: () => _confirmHardDelete(publisher),
+            icon: const Icon(Icons.delete_forever),
+          ),
       ];
     }
     return [
@@ -212,39 +226,45 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
         onPressed: () => context.go('/publishers/${publisher.id}'),
         icon: const Icon(Icons.visibility_outlined),
       ),
-      IconButton(
-        tooltip: 'Редактировать',
-        onPressed: () => context.go('/publishers/${publisher.id}/edit'),
-        icon: const Icon(Icons.edit_outlined),
-      ),
-      IconButton(
-        tooltip: 'Логическое удаление',
-        onPressed: () => _confirmSoftDelete(publisher),
-        icon: const Icon(Icons.delete_outline),
-      ),
-      IconButton(
-        tooltip: 'Физическое удаление',
-        onPressed: () => _confirmHardDelete(publisher),
-        icon: const Icon(Icons.delete_forever),
-      ),
+      if (staff)
+        IconButton(
+          tooltip: 'Редактировать',
+          onPressed: () => context.go('/publishers/${publisher.id}/edit'),
+          icon: const Icon(Icons.edit_outlined),
+        ),
+      if (canSoftDelete(role))
+        IconButton(
+          tooltip: 'Логическое удаление',
+          onPressed: () => _confirmSoftDelete(publisher),
+          icon: const Icon(Icons.delete_outline),
+        ),
+      if (admin)
+        IconButton(
+          tooltip: 'Физическое удаление',
+          onPressed: () => _confirmHardDelete(publisher),
+          icon: const Icon(Icons.delete_forever),
+        ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     final notifier = context.watch<PublisherListNotifier>();
+    final role = context.watch<AuthNotifier>().user!.role;
     final query = notifier.query;
     final narrow = MediaQuery.sizeOf(context).width < 600;
 
     return AppShell(
       title: 'Издательства',
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go('/publishers/new'),
-        icon: const Icon(Icons.add),
-        label: const Text('Добавить'),
-      ),
+      floatingActionButton: canUseCrudForms(role)
+          ? FloatingActionButton.extended(
+              onPressed: () => context.go('/publishers/new'),
+              icon: const Icon(Icons.add),
+              label: const Text('Добавить'),
+            )
+          : null,
       actions: [
-        if (notifier.hasSelection)
+        if (notifier.hasSelection && canBulkSoftDelete(role))
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Center(
