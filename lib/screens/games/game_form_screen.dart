@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/api_exceptions.dart';
 import '../../models/board_game.dart';
 import '../../models/designer.dart';
 import '../../models/genre.dart';
@@ -14,6 +15,7 @@ import '../../state/board_game_list_notifier.dart';
 import '../../validation/validators.dart';
 import '../../widgets/entity_form_scaffold.dart';
 import '../../widgets/multi_id_chips_field.dart';
+import '../../widgets/form_api_errors.dart';
 import '../../widgets/unsaved_changes_scope.dart';
 
 class GameFormScreen extends StatefulWidget {
@@ -42,6 +44,7 @@ class _GameFormScreenState extends State<GameFormScreen> {
   bool _saving = false;
   bool _dirty = false;
   String? _skuDuplicateError;
+  Map<String, String> _serverFieldErrors = {};
   BoardGame? _existing;
 
   List<Publisher> _publishers = [];
@@ -208,15 +211,10 @@ class _GameFormScreenState extends State<GameFormScreen> {
     final gamesRepo = context.read<BoardGameRepository>();
     final listNotifier = context.read<BoardGameListNotifier>();
     final sku = _skuController.text.trim();
-    if (await gamesRepo.skuExists(sku, excludingId: _existing?.id)) {
-      if (!mounted) return;
-      setState(() => _skuDuplicateError = 'Артикул (SKU) уже используется');
-      _formKey.currentState!.validate();
-      return;
-    }
-    if (_skuDuplicateError != null) {
-      setState(() => _skuDuplicateError = null);
-    }
+    setState(() {
+      _serverFieldErrors = {};
+      _skuDuplicateError = null;
+    });
 
     setState(() => _saving = true);
     try {
@@ -250,12 +248,22 @@ class _GameFormScreenState extends State<GameFormScreen> {
         _saving = false;
       });
       context.go('/games');
+    } on ValidationException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _serverFieldErrors = e.errors;
+        _skuDuplicateError = e.errors['sku'];
+      });
+      _formKey.currentState!.validate();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showApiSaveError(context, e);
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Ошибка сохранения: $e')),
-        );
+        showApiSaveError(context, e);
       }
     }
   }
@@ -287,13 +295,15 @@ class _GameFormScreenState extends State<GameFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Название'),
-                  (x) => maxLength(x, 200, fieldName: 'Название'),
-                ],
-              ),
+              validator: (v) =>
+                  mergeFieldError('title', _serverFieldErrors) ??
+                  chainValidators(
+                    v,
+                    [
+                      (x) => requiredText(x, fieldName: 'Название'),
+                      (x) => maxLength(x, 200, fieldName: 'Название'),
+                    ],
+                  ),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -303,8 +313,12 @@ class _GameFormScreenState extends State<GameFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) {
-                if (_skuDuplicateError != null) {
-                  setState(() => _skuDuplicateError = null);
+                if (_skuDuplicateError != null || _serverFieldErrors.containsKey('sku')) {
+                  setState(() {
+                    _skuDuplicateError = null;
+                    _serverFieldErrors = Map<String, String>.from(_serverFieldErrors)
+                      ..remove('sku');
+                  });
                 }
                 _markDirty();
               },

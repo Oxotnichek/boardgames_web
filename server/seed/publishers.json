@@ -1,0 +1,12 @@
+[
+  {"id":1,"name":"Hobby World","country":"Россия","foundedYear":2001,"city":"Москва","website":"https://hobbyworld.ru","deletedAt":null},
+  {"id":2,"name":"Zvezda","country":"Россия","foundedYear":1990,"city":"Москва","website":"https://zvezda.org.ru","deletedAt":null},
+  {"id":3,"name":"Fantasy Flight Games","country":"США","foundedYear":1995,"city":"Розвилл","website":"https://fantasyflightgames.com","deletedAt":null},
+  {"id":4,"name":"Asmodee","country":"Франция","foundedYear":1995,"city":"Гийянкур","website":"https://asmodee.com","deletedAt":null},
+  {"id":5,"name":"Days of Wonder","country":"США","foundedYear":2002,"city":"Лос-Гатос","website":"https://daysofwonder.com","deletedAt":null},
+  {"id":6,"name":"CMON","country":"Сингапур","foundedYear":2001,"city":"Сингапур","website":"https://cmon.com","deletedAt":null},
+  {"id":7,"name":"Stonemaier Games","country":"США","foundedYear":2012,"city":"Сент-Луис","website":"https://stonemaiergames.com","deletedAt":null},
+  {"id":8,"name":"Czech Games Edition","country":"Чехия","foundedYear":2007,"city":"Прага","website":"https://czechgames.com","deletedAt":null},
+  {"id":9,"name":"Kosmos","country":"Германия","foundedYear":1822,"city":"Штутгарт","website":"https://kosmos.de","deletedAt":null},
+  {"id":10,"name":"Rebel Studio","country":"Польша","foundedYear":2010,"city":"Гданьск","website":"https://wydawnictwo.rebel.pl","deletedAt":null}
+]

@@ -1,0 +1,527 @@
+[
+  {
+    "id": 1,
+    "title": "Ticket to Ride",
+    "sku": "DOW-TTR-001",
+    "year": 2004,
+    "minPlayers": 2,
+    "maxPlayers": 5,
+    "playTimeMinutes": 60,
+    "ageFrom": 8,
+    "complexity": 1.8,
+    "publisherId": 5,
+    "genreIds": [
+      2,
+      6
+    ],
+    "designerIds": [
+      1
+    ],
+    "stockTotal": 12,
+    "stockAvailable": 7,
+    "deletedAt": null
+  },
+  {
+    "id": 2,
+    "title": "Catan",
+    "sku": "ASM-CAT-002",
+    "year": 1995,
+    "minPlayers": 3,
+    "maxPlayers": 4,
+    "playTimeMinutes": 90,
+    "ageFrom": 10,
+    "complexity": 2.3,
+    "publisherId": 4,
+    "genreIds": [
+      2,
+      6
+    ],
+    "designerIds": [
+      2
+    ],
+    "stockTotal": 15,
+    "stockAvailable": 9,
+    "deletedAt": null
+  },
+  {
+    "id": 3,
+    "title": "Каркассон",
+    "sku": "HW-CAR-003",
+    "year": 2000,
+    "minPlayers": 2,
+    "maxPlayers": 5,
+    "playTimeMinutes": 45,
+    "ageFrom": 7,
+    "complexity": 1.9,
+    "publisherId": 1,
+    "genreIds": [
+      2
+    ],
+    "designerIds": [
+      3
+    ],
+    "stockTotal": 20,
+    "stockAvailable": 14,
+    "deletedAt": null
+  },
+  {
+    "id": 4,
+    "title": "Pandemic",
+    "sku": "ASM-PAN-004",
+    "year": 2008,
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "playTimeMinutes": 45,
+    "ageFrom": 8,
+    "complexity": 2.4,
+    "publisherId": 4,
+    "genreIds": [
+      3,
+      2
+    ],
+    "designerIds": [
+      4
+    ],
+    "stockTotal": 10,
+    "stockAvailable": 4,
+    "deletedAt": null
+  },
+  {
+    "id": 5,
+    "title": "7 Wonders",
+    "sku": "ASM-7W-005",
+    "year": 2010,
+    "minPlayers": 2,
+    "maxPlayers": 7,
+    "playTimeMinutes": 30,
+    "ageFrom": 10,
+    "complexity": 2.3,
+    "publisherId": 4,
+    "genreIds": [
+      4,
+      6
+    ],
+    "designerIds": [
+      5
+    ],
+    "stockTotal": 18,
+    "stockAvailable": 11,
+    "deletedAt": null
+  },
+  {
+    "id": 6,
+    "title": "Azul",
+    "sku": "ASM-AZU-006",
+    "year": 2017,
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "playTimeMinutes": 40,
+    "ageFrom": 8,
+    "complexity": 1.8,
+    "publisherId": 4,
+    "genreIds": [
+      2
+    ],
+    "designerIds": [
+      6
+    ],
+    "stockTotal": 22,
+    "stockAvailable": 16,
+    "deletedAt": null
+  },
+  {
+    "id": 7,
+    "title": "Wingspan",
+    "sku": "STM-WIN-007",
+    "year": 2019,
+    "minPlayers": 1,
+    "maxPlayers": 5,
+    "playTimeMinutes": 70,
+    "ageFrom": 10,
+    "complexity": 2.4,
+    "publisherId": 7,
+    "genreIds": [
+      6,
+      2
+    ],
+    "designerIds": [
+      7
+    ],
+    "stockTotal": 9,
+    "stockAvailable": 3,
+    "deletedAt": null
+  },
+  {
+    "id": 8,
+    "title": "Scythe",
+    "sku": "STM-SCY-008",
+    "year": 2016,
+    "minPlayers": 1,
+    "maxPlayers": 5,
+    "playTimeMinutes": 115,
+    "ageFrom": 14,
+    "complexity": 3.4,
+    "publisherId": 7,
+    "genreIds": [
+      1,
+      6
+    ],
+    "designerIds": [
+      8
+    ],
+    "stockTotal": 8,
+    "stockAvailable": 2,
+    "deletedAt": null
+  },
+  {
+    "id": 9,
+    "title": "Gloomhaven",
+    "sku": "CGN-GLO-009",
+    "year": 2017,
+    "minPlayers": 1,
+    "maxPlayers": 4,
+    "playTimeMinutes": 120,
+    "ageFrom": 14,
+    "complexity": 3.9,
+    "publisherId": 6,
+    "genreIds": [
+      3,
+      5
+    ],
+    "designerIds": [
+      4,
+      8
+    ],
+    "stockTotal": 5,
+    "stockAvailable": 1,
+    "deletedAt": null
+  },
+  {
+    "id": 10,
+    "title": "Arkham Horror: The Card Game",
+    "sku": "FFG-AHC-010",
+    "year": 2016,
+    "minPlayers": 1,
+    "maxPlayers": 4,
+    "playTimeMinutes": 90,
+    "ageFrom": 14,
+    "complexity": 3.3,
+    "publisherId": 3,
+    "genreIds": [
+      3,
+      4,
+      5
+    ],
+    "designerIds": [
+      4
+    ],
+    "stockTotal": 11,
+    "stockAvailable": 6,
+    "deletedAt": null
+  },
+  {
+    "id": 11,
+    "title": "Star Wars: Rebellion",
+    "sku": "FFG-SWR-011",
+    "year": 2016,
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "playTimeMinutes": 180,
+    "ageFrom": 14,
+    "complexity": 3.7,
+    "publisherId": 3,
+    "genreIds": [
+      1,
+      5
+    ],
+    "designerIds": [
+      4
+    ],
+    "stockTotal": 6,
+    "stockAvailable": 2,
+    "deletedAt": null
+  },
+  {
+    "id": 12,
+    "title": "Codenames",
+    "sku": "CGE-COD-012",
+    "year": 2015,
+    "minPlayers": 2,
+    "maxPlayers": 8,
+    "playTimeMinutes": 15,
+    "ageFrom": 10,
+    "complexity": 1.3,
+    "publisherId": 8,
+    "genreIds": [
+      7,
+      4
+    ],
+    "designerIds": [
+      1
+    ],
+    "stockTotal": 25,
+    "stockAvailable": 19,
+    "deletedAt": null
+  },
+  {
+    "id": 13,
+    "title": "Through the Ages",
+    "sku": "CGE-TTA-013",
+    "year": 2015,
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "playTimeMinutes": 210,
+    "ageFrom": 14,
+    "complexity": 4.4,
+    "publisherId": 8,
+    "genreIds": [
+      1,
+      6
+    ],
+    "designerIds": [
+      2
+    ],
+    "stockTotal": 4,
+    "stockAvailable": 1,
+    "deletedAt": null
+  },
+  {
+    "id": 14,
+    "title": "The Crew",
+    "sku": "KOS-CRE-014",
+    "year": 2019,
+    "minPlayers": 3,
+    "maxPlayers": 5,
+    "playTimeMinutes": 20,
+    "ageFrom": 10,
+    "complexity": 2,
+    "publisherId": 9,
+    "genreIds": [
+      3,
+      4
+    ],
+    "designerIds": [
+      5
+    ],
+    "stockTotal": 14,
+    "stockAvailable": 8,
+    "deletedAt": null
+  },
+  {
+    "id": 15,
+    "title": "Катан: Купцы и варвары",
+    "sku": "ZVE-CAT-015",
+    "year": 2003,
+    "minPlayers": 3,
+    "maxPlayers": 4,
+    "playTimeMinutes": 120,
+    "ageFrom": 12,
+    "complexity": 2.6,
+    "publisherId": 2,
+    "genreIds": [
+      2,
+      6
+    ],
+    "designerIds": [
+      2
+    ],
+    "stockTotal": 7,
+    "stockAvailable": 3,
+    "deletedAt": null
+  },
+  {
+    "id": 16,
+    "title": "Экивоки",
+    "sku": "HW-EKI-016",
+    "year": 2011,
+    "minPlayers": 4,
+    "maxPlayers": 16,
+    "playTimeMinutes": 40,
+    "ageFrom": 12,
+    "complexity": 1.2,
+    "publisherId": 1,
+    "genreIds": [
+      7
+    ],
+    "designerIds": [
+      1
+    ],
+    "stockTotal": 30,
+    "stockAvailable": 21,
+    "deletedAt": null
+  },
+  {
+    "id": 17,
+    "title": "Имаджинариум",
+    "sku": "HW-IMA-017",
+    "year": 2011,
+    "minPlayers": 4,
+    "maxPlayers": 7,
+    "playTimeMinutes": 40,
+    "ageFrom": 12,
+    "complexity": 1.1,
+    "publisherId": 1,
+    "genreIds": [
+      7
+    ],
+    "designerIds": [
+      1
+    ],
+    "stockTotal": 16,
+    "stockAvailable": 10,
+    "deletedAt": null
+  },
+  {
+    "id": 18,
+    "title": "Nemesis",
+    "sku": "RBL-NEM-018",
+    "year": 2018,
+    "minPlayers": 1,
+    "maxPlayers": 5,
+    "playTimeMinutes": 120,
+    "ageFrom": 12,
+    "complexity": 3.5,
+    "publisherId": 10,
+    "genreIds": [
+      3,
+      5
+    ],
+    "designerIds": [
+      8
+    ],
+    "stockTotal": 6,
+    "stockAvailable": 2,
+    "deletedAt": null
+  },
+  {
+    "id": 19,
+    "title": "Root",
+    "sku": "LED-ROO-019",
+    "year": 2018,
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "playTimeMinutes": 90,
+    "ageFrom": 10,
+    "complexity": 3.8,
+    "publisherId": 6,
+    "genreIds": [
+      1
+    ],
+    "designerIds": [
+      1
+    ],
+    "stockTotal": 8,
+    "stockAvailable": 5,
+    "deletedAt": null
+  },
+  {
+    "id": 20,
+    "title": "Everdell",
+    "sku": "STM-EVE-020",
+    "year": 2018,
+    "minPlayers": 1,
+    "maxPlayers": 4,
+    "playTimeMinutes": 80,
+    "ageFrom": 10,
+    "complexity": 2.8,
+    "publisherId": 7,
+    "genreIds": [
+      6,
+      2
+    ],
+    "designerIds": [
+      8
+    ],
+    "stockTotal": 10,
+    "stockAvailable": 6,
+    "deletedAt": null
+  },
+  {
+    "id": 21,
+    "title": "Brass: Birmingham",
+    "sku": "ROX-BRA-021",
+    "year": 2018,
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "playTimeMinutes": 120,
+    "ageFrom": 14,
+    "complexity": 3.9,
+    "publisherId": 4,
+    "genreIds": [
+      1,
+      6
+    ],
+    "designerIds": [
+      2
+    ],
+    "stockTotal": 5,
+    "stockAvailable": 1,
+    "deletedAt": null
+  },
+  {
+    "id": 22,
+    "title": "Spirit Island",
+    "sku": "GRE-SPI-022",
+    "year": 2017,
+    "minPlayers": 1,
+    "maxPlayers": 4,
+    "playTimeMinutes": 120,
+    "ageFrom": 13,
+    "complexity": 4,
+    "publisherId": 6,
+    "genreIds": [
+      3,
+      1
+    ],
+    "designerIds": [
+      4
+    ],
+    "stockTotal": 7,
+    "stockAvailable": 3,
+    "deletedAt": null
+  },
+  {
+    "id": 23,
+    "title": "Dixit",
+    "sku": "ASM-DIX-023",
+    "year": 2008,
+    "minPlayers": 3,
+    "maxPlayers": 8,
+    "playTimeMinutes": 30,
+    "ageFrom": 8,
+    "complexity": 1.2,
+    "publisherId": 4,
+    "genreIds": [
+      7,
+      4
+    ],
+    "designerIds": [
+      5
+    ],
+    "stockTotal": 18,
+    "stockAvailable": 12,
+    "deletedAt": null
+  },
+  {
+    "id": 24,
+    "title": "Terraforming Mars",
+    "sku": "STR-TFM-024",
+    "year": 2016,
+    "minPlayers": 1,
+    "maxPlayers": 5,
+    "playTimeMinutes": 120,
+    "ageFrom": 12,
+    "complexity": 3.2,
+    "publisherId": 4,
+    "genreIds": [
+      1,
+      6
+    ],
+    "designerIds": [
+      2
+    ],
+    "stockTotal": 9,
+    "stockAvailable": 4,
+    "deletedAt": null
+  }
+]

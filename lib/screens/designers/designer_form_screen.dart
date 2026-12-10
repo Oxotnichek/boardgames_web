@@ -2,11 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/api_exceptions.dart';
 import '../../models/designer.dart';
 import '../../repositories/designer_repository.dart';
 import '../../state/designer_list_notifier.dart';
 import '../../validation/validators.dart';
 import '../../widgets/entity_form_scaffold.dart';
+import '../../widgets/form_api_errors.dart';
 import '../../widgets/unsaved_changes_scope.dart';
 
 class DesignerFormScreen extends StatefulWidget {
@@ -30,6 +32,7 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
   bool _saving = false;
   bool _dirty = false;
   String? _emailDuplicateError;
+  Map<String, String> _serverFieldErrors = {};
   Designer? _existing;
 
   bool get _isEdit => widget.designerId != null;
@@ -82,19 +85,11 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final repo = context.read<DesignerRepository>();
     final listNotifier = context.read<DesignerListNotifier>();
-    final email = _emailController.text.trim();
-    if (await repo.emailExists(email, excludingId: _existing?.id)) {
-      if (!mounted) return;
-      setState(
-        () => _emailDuplicateError = 'Такой E-mail уже зарегистрирован',
-      );
-      _formKey.currentState!.validate();
-      return;
-    }
-    if (_emailDuplicateError != null) {
-      setState(() => _emailDuplicateError = null);
-    }
-    setState(() => _saving = true);
+    setState(() {
+      _serverFieldErrors = {};
+      _emailDuplicateError = null;
+      _saving = true;
+    });
     try {
       final draft = Designer(
         id: _existing?.id ?? 0,
@@ -117,12 +112,22 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
         _saving = false;
       });
       context.go('/designers');
+    } on ValidationException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _serverFieldErrors = e.errors;
+        _emailDuplicateError = e.errors['email'];
+      });
+      _formKey.currentState!.validate();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showApiSaveError(context, e);
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Ошибка сохранения: $e')),
-        );
+        showApiSaveError(context, e);
       }
     }
   }
@@ -130,7 +135,7 @@ class _DesignerFormScreenState extends State<DesignerFormScreen> {
   String? _emailValidator(String? value) {
     final formatError = emailFormat(value);
     if (formatError != null) return formatError;
-    return _emailDuplicateError;
+    return _emailDuplicateError ?? mergeFieldError('email', _serverFieldErrors);
   }
 
   @override

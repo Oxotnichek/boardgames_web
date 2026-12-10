@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/api_exceptions.dart';
+import '../core/api_messages.dart';
 import '../models/page_result.dart';
 import '../models/publisher.dart';
 import '../models/publisher_query.dart';
@@ -32,6 +34,11 @@ class PublisherListNotifier extends ChangeNotifier {
     try {
       _result = await _repository.find(_query);
       _status = LoadStatus.success;
+    } on CancelledException {
+      return;
+    } on ApiException catch (e) {
+      _error = apiLoadErrorMessage(e, entity: 'издательств');
+      _status = LoadStatus.error;
     } catch (e) {
       _error = 'Не удалось загрузить список: $e';
       _status = LoadStatus.error;

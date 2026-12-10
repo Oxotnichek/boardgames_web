@@ -2,11 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/api_exceptions.dart';
 import '../../models/publisher.dart';
 import '../../repositories/publisher_repository.dart';
 import '../../state/publisher_list_notifier.dart';
 import '../../validation/validators.dart';
 import '../../widgets/entity_form_scaffold.dart';
+import '../../widgets/form_api_errors.dart';
 import '../../widgets/unsaved_changes_scope.dart';
 
 class PublisherFormScreen extends StatefulWidget {
@@ -29,6 +31,7 @@ class _PublisherFormScreenState extends State<PublisherFormScreen> {
   bool _loading = true;
   bool _saving = false;
   bool _dirty = false;
+  Map<String, String> _serverFieldErrors = {};
   Publisher? _existing;
 
   bool get _isEdit => widget.publisherId != null;
@@ -81,7 +84,10 @@ class _PublisherFormScreenState extends State<PublisherFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final repo = context.read<PublisherRepository>();
     final listNotifier = context.read<PublisherListNotifier>();
-    setState(() => _saving = true);
+    setState(() {
+      _serverFieldErrors = {};
+      _saving = true;
+    });
     try {
       final foundedYear = int.parse(_foundedYearController.text.trim());
       final draft = Publisher(
@@ -105,12 +111,21 @@ class _PublisherFormScreenState extends State<PublisherFormScreen> {
         _saving = false;
       });
       context.go('/publishers');
+    } on ValidationException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _serverFieldErrors = e.errors;
+      });
+      _formKey.currentState!.validate();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showApiSaveError(context, e);
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Ошибка сохранения: $e')),
-        );
+        showApiSaveError(context, e);
       }
     }
   }
@@ -135,13 +150,15 @@ class _PublisherFormScreenState extends State<PublisherFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Название'),
-                  (x) => maxLength(x, 160, fieldName: 'Название'),
-                ],
-              ),
+              validator: (v) =>
+                  mergeFieldError('name', _serverFieldErrors) ??
+                  chainValidators(
+                    v,
+                    [
+                      (x) => requiredText(x, fieldName: 'Название'),
+                      (x) => maxLength(x, 160, fieldName: 'Название'),
+                    ],
+                  ),
             ),
             const SizedBox(height: 16),
             TextFormField(

@@ -1,7 +1,7 @@
-# Каталог настольных игр (Практика 2–3)
+# Каталог настольных игр (Практика 2–4)
 
-Flutter Web: списки, поиск, фильтры, пагинация, формы, валидация и связи сущностей.  
-Данные в `SharedPreferences` (localStorage), ключи `*_v1`.
+Flutter Web: списки, поиск, фильтры, пагинация, формы, валидация и REST API через Dio.  
+Mock API: `server/mock-server.js` (Node.js, in-memory).
 
 ## Сущности и связи
 
@@ -15,26 +15,37 @@ Flutter Web: списки, поиск, фильтры, пагинация, фо�
 
 ## Запуск
 
+Терминал 1 — API:
+
+```bash
+cd server
+node mock-server.js --port 8080 --origin http://localhost:5555
+```
+
+Терминал 2 — клиент:
+
 ```bash
 flutter pub get
-flutter run -d chrome
+flutter run -d chrome --web-port=5555 --dart-define=API_BASE_URL=http://localhost:8080/api
 ```
+
+Проверка API: `http://127.0.0.1:8080/api/__health` → `{"status":"ok"}`.
+
+Отладочные query: `__delay=1500`, `__fail=500`, `__fail=422`.
 
 ## Маршруты
 
 - `/games`, `/games/new`, `/games/:id`, `/games/:id/edit`
 - `/designers`, `/genres`, `/publishers`, `/members` — аналогично
 
-## ПР3: что реализовано
+## ПР4: что реализовано
 
-- CRUD + списки с поиском/фильтрами/пагинацией/soft-hard delete для всех пяти сущностей
-- `toJson` / `fromJson`, persistent-репозитории
-- Валидаторы в `lib/validation/validators.dart`
-- Связи в форме игры: dropdown издательства, chips жанров и дизайнеров
-- Каскад: при выборе издательства сужается список дизайнеров
-- Уникальность SKU и e-mail
-- Запрет удаления издательства со связанными играми
-- `PopScope` — предупреждение о несохранённых изменениях
-- Форма участника с вложенным билетом
+- Dio-клиент (`lib/core/api_client.dart`), `API_BASE_URL` через `--dart-define`
+- `Api*Repository` для всех сущностей: CRUD, пагинация, soft/hard delete
+- Иерархия `ApiException` (сеть, 401/403/404, 409 conflict, 422 validation, 5xx)
+- Интерцептор логирования, `CancelToken` + retry для GET, кэш справочников
+- Формы ловят `ValidationException` / `ConflictException`
+- Списки: loading / error / empty / data
+- Тесты репозитория: `test/api_board_game_repository_test.dart`
 
 Репозиторий: https://github.com/Oxotnichek/boardgames_web

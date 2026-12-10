@@ -1,17 +1,18 @@
-﻿import 'package:flutter_web_plugins/url_strategy.dart';
+﻿import 'package:dio/dio.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/api_client.dart';
+import 'repositories/api_board_game_repository.dart';
+import 'repositories/api_club_member_repository.dart';
+import 'repositories/api_designer_repository.dart';
+import 'repositories/api_genre_repository.dart';
+import 'repositories/api_publisher_repository.dart';
 import 'repositories/board_game_repository.dart';
 import 'repositories/club_member_repository.dart';
 import 'repositories/designer_repository.dart';
 import 'repositories/genre_repository.dart';
-import 'repositories/persistent_board_game_repository.dart';
-import 'repositories/persistent_club_member_repository.dart';
-import 'repositories/persistent_designer_repository.dart';
-import 'repositories/persistent_genre_repository.dart';
-import 'repositories/persistent_publisher_repository.dart';
 import 'repositories/publisher_repository.dart';
 import 'router.dart';
 import 'state/board_game_list_notifier.dart';
@@ -23,25 +24,25 @@ import 'state/publisher_list_notifier.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
-  final prefs = await SharedPreferences.getInstance();
 
   runApp(
     MultiProvider(
       providers: [
-        Provider<BoardGameRepository>(
-          create: (_) => PersistentBoardGameRepository(prefs),
+        Provider<Dio>(create: (_) => buildDio()),
+        ProxyProvider<Dio, BoardGameRepository>(
+          update: (context, dio, previous) => ApiBoardGameRepository(dio),
         ),
-        Provider<PublisherRepository>(
-          create: (_) => PersistentPublisherRepository(prefs),
+        ProxyProvider<Dio, PublisherRepository>(
+          update: (context, dio, previous) => ApiPublisherRepository(dio),
         ),
-        Provider<DesignerRepository>(
-          create: (_) => PersistentDesignerRepository(prefs),
+        ProxyProvider<Dio, DesignerRepository>(
+          update: (context, dio, previous) => ApiDesignerRepository(dio),
         ),
-        Provider<GenreRepository>(
-          create: (_) => PersistentGenreRepository(prefs),
+        ProxyProvider<Dio, GenreRepository>(
+          update: (context, dio, previous) => ApiGenreRepository(dio),
         ),
-        Provider<ClubMemberRepository>(
-          create: (_) => PersistentClubMemberRepository(prefs),
+        ProxyProvider<Dio, ClubMemberRepository>(
+          update: (context, dio, previous) => ApiClubMemberRepository(dio),
         ),
         ChangeNotifierProvider(
           create: (context) =>

@@ -2,11 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/api_exceptions.dart';
 import '../../models/genre.dart';
 import '../../repositories/genre_repository.dart';
 import '../../state/genre_list_notifier.dart';
 import '../../validation/validators.dart';
 import '../../widgets/entity_form_scaffold.dart';
+import '../../widgets/form_api_errors.dart';
 import '../../widgets/unsaved_changes_scope.dart';
 
 class GenreFormScreen extends StatefulWidget {
@@ -26,6 +28,7 @@ class _GenreFormScreenState extends State<GenreFormScreen> {
   bool _loading = true;
   bool _saving = false;
   bool _dirty = false;
+  Map<String, String> _serverFieldErrors = {};
   Genre? _existing;
 
   bool get _isEdit => widget.genreId != null;
@@ -72,7 +75,10 @@ class _GenreFormScreenState extends State<GenreFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final repo = context.read<GenreRepository>();
     final listNotifier = context.read<GenreListNotifier>();
-    setState(() => _saving = true);
+    setState(() {
+      _serverFieldErrors = {};
+      _saving = true;
+    });
     try {
       final draft = Genre(
         id: _existing?.id ?? 0,
@@ -92,12 +98,21 @@ class _GenreFormScreenState extends State<GenreFormScreen> {
         _saving = false;
       });
       context.go('/genres');
+    } on ValidationException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _serverFieldErrors = e.errors;
+      });
+      _formKey.currentState!.validate();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showApiSaveError(context, e);
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Ошибка сохранения: $e')),
-        );
+        showApiSaveError(context, e);
       }
     }
   }
@@ -122,13 +137,15 @@ class _GenreFormScreenState extends State<GenreFormScreen> {
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => _markDirty(),
-              validator: (v) => chainValidators(
-                v,
-                [
-                  (x) => requiredText(x, fieldName: 'Название'),
-                  (x) => maxLength(x, 120, fieldName: 'Название'),
-                ],
-              ),
+              validator: (v) =>
+                  mergeFieldError('name', _serverFieldErrors) ??
+                  chainValidators(
+                    v,
+                    [
+                      (x) => requiredText(x, fieldName: 'Название'),
+                      (x) => maxLength(x, 120, fieldName: 'Название'),
+                    ],
+                  ),
             ),
             const SizedBox(height: 16),
             TextFormField(

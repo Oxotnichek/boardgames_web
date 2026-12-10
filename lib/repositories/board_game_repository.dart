@@ -1,9 +1,14 @@
+import 'package:dio/dio.dart';
+
 import '../models/board_game.dart';
 import '../models/board_game_query.dart';
 import '../models/page_result.dart';
 
 abstract interface class BoardGameRepository {
-  Future<PageResult<BoardGame>> find(BoardGameQuery query);
+  Future<PageResult<BoardGame>> find(
+    BoardGameQuery query, {
+    CancelToken? cancelToken,
+  });
 
   Future<List<BoardGame>> findAll({bool includeDeleted = false});
 

@@ -1,0 +1,10 @@
+[
+  {"id":1,"firstName":"Иван","lastName":"Петров","email":"ivan.petrov@club.example","phone":"+7 916 100-11-01","card":{"number":"BC-2024-001","issuedAt":"2024-01-10T00:00:00.000Z","expiresAt":"2026-01-10T00:00:00.000Z","status":"active"},"deletedAt":null},
+  {"id":2,"firstName":"Мария","lastName":"Сидорова","email":"maria.sidorova@club.example","phone":"+7 903 200-22-02","card":{"number":"BC-2024-002","issuedAt":"2024-03-05T00:00:00.000Z","expiresAt":"2026-03-05T00:00:00.000Z","status":"active"},"deletedAt":null},
+  {"id":3,"firstName":"Алексей","lastName":"Козлов","email":"alex.kozlov@club.example","phone":"+7 925 300-33-03","card":{"number":"BC-2023-003","issuedAt":"2023-06-01T00:00:00.000Z","expiresAt":"2024-06-01T00:00:00.000Z","status":"expired"},"deletedAt":null},
+  {"id":4,"firstName":"Елена","lastName":"Новикова","email":"elena.novikova@club.example","phone":"+7 917 400-44-04","card":{"number":"BC-2024-004","issuedAt":"2024-05-20T00:00:00.000Z","expiresAt":"2026-05-20T00:00:00.000Z","status":"active"},"deletedAt":null},
+  {"id":5,"firstName":"Дмитрий","lastName":"Волков","email":"dmitry.volkov@club.example","phone":"+7 926 500-55-05","card":{"number":"BC-2022-005","issuedAt":"2022-09-15T00:00:00.000Z","expiresAt":"2023-09-15T00:00:00.000Z","status":"blocked"},"deletedAt":null},
+  {"id":6,"firstName":"Ольга","lastName":"Морозова","email":"olga.morozova@club.example","phone":"+7 915 600-66-06","card":{"number":"BC-2024-006","issuedAt":"2024-08-01T00:00:00.000Z","expiresAt":"2026-08-01T00:00:00.000Z","status":"active"},"deletedAt":null},
+  {"id":7,"firstName":"Сергей","lastName":"Фёдоров","email":"sergey.fedorov@club.example","phone":"+7 910 700-77-07","card":{"number":"BC-2024-007","issuedAt":"2024-02-14T00:00:00.000Z","expiresAt":"2026-02-14T00:00:00.000Z","status":"active"},"deletedAt":null},
+  {"id":8,"firstName":"Анна","lastName":"Белова","email":"anna.belova@club.example","phone":"+7 921 800-88-08","card":{"number":"BC-2023-008","issuedAt":"2023-11-30T00:00:00.000Z","expiresAt":"2025-11-30T00:00:00.000Z","status":"expired"},"deletedAt":null}
+]

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/seed_data.dart';
@@ -25,7 +26,10 @@ class PersistentBoardGameRepository implements BoardGameRepository {
   }
 
   @override
-  Future<PageResult<BoardGame>> find(BoardGameQuery q) async {
+  Future<PageResult<BoardGame>> find(
+    BoardGameQuery q, {
+    CancelToken? cancelToken,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 200));
 
     var rows = _games.where((g) => q.includeDeleted || !g.isDeleted).toList();

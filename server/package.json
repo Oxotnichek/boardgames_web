@@ -1,0 +1,7 @@
+{
+  "name": "boardgames-mock-api",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node mock-server.js --port 8080 --origin http://localhost:5555"
+  }
+}

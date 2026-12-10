@@ -1,0 +1,10 @@
+[
+  {"id":1,"firstName":"Alan R.","lastName":"Moon","country":"США","email":"alan.moon@example.com","bio":"Автор серии Ticket to Ride и десятков евростратегий.","deletedAt":null},
+  {"id":2,"firstName":"Klaus","lastName":"Teuber","country":"Германия","email":"klaus.teuber@example.com","bio":"Создатель Catan и ряда дополнений к культовой франшизе.","deletedAt":null},
+  {"id":3,"firstName":"Klaus-Jürgen","lastName":"Wrede","country":"Германия","email":"kj.wrede@example.com","bio":"Дизайнер Каркассона и нескольких тайловых стратегий.","deletedAt":null},
+  {"id":4,"firstName":"Matt","lastName":"Leacock","country":"США","email":"matt.leacock@example.com","bio":"Автор Pandemic и других кооперативных систем.","deletedAt":null},
+  {"id":5,"firstName":"Antoine","lastName":"Bauza","country":"Франция","email":"antoine.bauza@example.com","bio":"Создатель 7 Wonders, Dixit и ряда карточных хитов.","deletedAt":null},
+  {"id":6,"firstName":"Michael","lastName":"Kiesling","country":"Германия","email":"m.kiesling@example.com","bio":"Соавтор Azul и абстрактных головоломок на поле.","deletedAt":null},
+  {"id":7,"firstName":"Elizabeth","lastName":"Hargrave","country":"США","email":"e.hargrave@example.com","bio":"Автор Wingspan; сочетает тематику природы и евромеханики.","deletedAt":null},
+  {"id":8,"firstName":"Jamey","lastName":"Stegmaier","country":"США","email":"jamey.stegmaier@example.com","bio":"Основатель Stonemaier Games; автор Scythe и Everdell.","deletedAt":null}
+]

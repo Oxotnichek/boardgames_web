@@ -2,12 +2,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/api_exceptions.dart';
 import '../../models/club_member.dart';
 import '../../models/membership_card.dart';
 import '../../repositories/club_member_repository.dart';
 import '../../state/club_member_list_notifier.dart';
 import '../../validation/validators.dart';
 import '../../widgets/entity_form_scaffold.dart';
+import '../../widgets/form_api_errors.dart';
 import '../../widgets/unsaved_changes_scope.dart';
 
 class MemberFormScreen extends StatefulWidget {
@@ -31,6 +33,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
   bool _saving = false;
   bool _dirty = false;
   String? _emailDuplicateError;
+  Map<String, String> _serverFieldErrors = {};
   ClubMember? _existing;
   DateTime _issuedAt = DateTime.now();
   DateTime _expiresAt = DateTime.now().add(const Duration(days: 365));
@@ -127,18 +130,11 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     final repo = context.read<ClubMemberRepository>();
     final listNotifier = context.read<ClubMemberListNotifier>();
     final email = _emailController.text.trim();
-    if (await repo.emailExists(email, excludingId: _existing?.id)) {
-      if (!mounted) return;
-      setState(
-        () => _emailDuplicateError = 'Такой E-mail уже зарегистрирован',
-      );
-      _formKey.currentState!.validate();
-      return;
-    }
-    if (_emailDuplicateError != null) {
-      setState(() => _emailDuplicateError = null);
-    }
-    setState(() => _saving = true);
+    setState(() {
+      _serverFieldErrors = {};
+      _emailDuplicateError = null;
+      _saving = true;
+    });
     try {
       final card = MembershipCard(
         number: _cardNumberController.text.trim(),
@@ -167,12 +163,22 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
         _saving = false;
       });
       context.go('/members');
+    } on ValidationException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _serverFieldErrors = e.errors;
+        _emailDuplicateError = e.errors['email'];
+      });
+      _formKey.currentState!.validate();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showApiSaveError(context, e);
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Ошибка сохранения: $e')),
-        );
+        showApiSaveError(context, e);
       }
     }
   }
@@ -238,7 +244,8 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
               validator: (v) {
                 final base = emailFormat(v);
                 if (base != null) return base;
-                return _emailDuplicateError;
+                return _emailDuplicateError ??
+                    mergeFieldError('email', _serverFieldErrors);
               },
             ),
             const SizedBox(height: 16),
