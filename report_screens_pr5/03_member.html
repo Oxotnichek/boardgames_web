@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Участник</title>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f6f8f6; display: flex; min-height: 100vh; }
+    nav { width: 88px; background: #fff; border-right: 1px solid #e0e0e0; padding-top: 12px; }
+    nav div { text-align: center; padding: 12px 4px; font-size: 11px; color: #444; }
+    nav .on { background: #e8f0ec; color: #2f6f4e; font-weight: 600; }
+    main { flex: 1; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e0e0e0; }
+    .role { color: #2f6f4e; font-size: 14px; }
+    .badge { display: inline-block; background: #e3f2fd; color: #1565c0; padding: 3px 8px; border-radius: 6px; font-size: 12px; margin-left: 8px; }
+    .content { padding: 20px; }
+    table { width: 100%; background: #fff; border-collapse: collapse; border-radius: 8px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+    th { background: #fafafa; }
+    .note { margin-top: 16px; color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="on">🎲<br>Игры</div>
+    <div>✎<br>Дизайнеры</div>
+    <div>◈<br>Жанры</div>
+    <div>🏢<br>Издательства</div>
+    <div>👤<br>Мой билет</div>
+  </nav>
+  <main>
+    <header>
+      <strong>Каталог игр</strong>
+      <span class="role">Участник · Участник <span class="badge">только просмотр</span></span>
+    </header>
+    <div class="content">
+      <table>
+        <tr><th>Название</th><th>Год</th><th>Действия</th></tr>
+        <tr><td>Catan</td><td>1995</td><td>👁</td></tr>
+        <tr><td>Ticket to Ride</td><td>2004</td><td>👁</td></tr>
+        <tr><td>Каркассон</td><td>2000</td><td>👁</td></tr>
+      </table>
+      <p class="note">Нет FAB «Добавить», нет edit/delete. Раздел «Участники» и /admin скрыты.</p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Пункт 17</title>
+<style>
+body{margin:0;font-family:Consolas,"Segoe UI",sans-serif;display:grid;grid-template-columns:1fr 1fr;height:100vh}
+.left{background:#1e1e1e;color:#ddd;padding:16px;overflow:auto}
+.right{background:#f6f8f6;padding:20px}
+h3{color:#8ab4f8;margin:0 0 12px;font-size:13px}
+pre{background:#252526;padding:12px;border-radius:8px;font-size:12px;white-space:pre-wrap}
+.snack{position:fixed;bottom:24px;left:55%;transform:translateX(-50%);background:#323232;color:#fff;padding:14px 20px;border-radius:8px}
+.badge{display:inline-block;background:#fff3e0;color:#e65100;padding:4px 8px;border-radius:6px;font-size:12px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:#fff}
+td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;font-size:13px}
+.admin{color:#2f6f4e;font-weight:600}
+</style></head><body>
+<div class="left">
+<h3>DevTools → Application → Local Storage</h3>
+<pre>flutter.auth_user_json =
+"{
+  \"id\": 3,
+  \"username\": \"member\",
+  \"displayName\": \"Участник\",
+  \"role\": \"admin\"   ← подмена
+}"</pre>
+<h3>Network</h3>
+<pre>DELETE /api/games/1?hard=true
+Authorization: Bearer &lt;token member&gt;
+
+← 403 Forbidden
+{"message":"Недостаточно прав"}</pre>
+</div>
+<div class="right">
+<div class="badge">Пункт 17: UI обманут, сервер — нет</div>
+<p class="admin">Участник · Администратор (подмена UI)</p>
+<table>
+<tr><th>Название</th><th>Действия</th></tr>
+<tr><td>Catan</td><td>👁 ✎ 🗑 🗑∅ ← hard delete виден</td></tr>
+</table>
+<div class="snack">Недостаточно прав (403)</div>
+</div>
+</body></html>
