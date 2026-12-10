@@ -7,8 +7,12 @@ sealed class ApiException implements Exception {
   String toString() => switch (this) {
         NetworkException() => 'NetworkException',
         CancelledException() => 'CancelledException',
-        UnauthorizedException() => 'UnauthorizedException',
-        ForbiddenException() => 'ForbiddenException',
+        UnauthorizedException(:final message) => message == null
+            ? 'UnauthorizedException'
+            : 'UnauthorizedException: $message',
+        ForbiddenException(:final message) => message == null
+            ? 'ForbiddenException'
+            : 'ForbiddenException: $message',
         NotFoundException() => 'NotFoundException',
         ConflictException(:final message) => 'ConflictException: $message',
         ValidationException(:final message, :final errors) =>
@@ -27,11 +31,15 @@ class CancelledException extends ApiException {
 }
 
 class UnauthorizedException extends ApiException {
-  const UnauthorizedException();
+  final String? message;
+
+  const UnauthorizedException([this.message]);
 }
 
 class ForbiddenException extends ApiException {
-  const ForbiddenException();
+  final String? message;
+
+  const ForbiddenException([this.message]);
 }
 
 class NotFoundException extends ApiException {
@@ -95,8 +103,12 @@ ApiException mapHttpError(int status, dynamic body) {
   final message = _messageFromBody(map);
 
   return switch (status) {
-    401 => const UnauthorizedException(),
-    403 => const ForbiddenException(),
+    401 => UnauthorizedException(
+        message.isNotEmpty ? message : null,
+      ),
+    403 => ForbiddenException(
+        message.isNotEmpty ? message : null,
+      ),
     404 => const NotFoundException(),
     409 => ConflictException(
         message.isNotEmpty ? message : 'Конфликт данных',

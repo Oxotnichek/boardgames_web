@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/auth_notifier.dart';
@@ -40,6 +41,7 @@ class _InactivityWatcherState extends State<InactivityWatcher> {
     super.initState();
     _restoreActivityFromPrefs();
     _checkMaxSessionOnStart();
+    HardwareKeyboard.instance.addHandler(_onKey);
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
   }
 
@@ -61,6 +63,11 @@ class _InactivityWatcherState extends State<InactivityWatcher> {
     }
   }
 
+  bool _onKey(KeyEvent event) {
+    _registerActivity();
+    return false;
+  }
+
   void _onTick() {
     final loginAt = widget.auth.loginAt;
     if (loginAt != null) {
@@ -72,7 +79,7 @@ class _InactivityWatcherState extends State<InactivityWatcher> {
     }
 
     final idle = DateTime.now().difference(_lastActivity);
-  final warnAt = widget.inactivityTimeout - widget.warnBefore;
+    final warnAt = widget.inactivityTimeout - widget.warnBefore;
     if (!_warned && idle >= warnAt && idle < widget.inactivityTimeout) {
       _warned = true;
       widget.onWarn();
@@ -90,6 +97,7 @@ class _InactivityWatcherState extends State<InactivityWatcher> {
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
     _tick?.cancel();
     super.dispose();
   }
@@ -97,15 +105,11 @@ class _InactivityWatcherState extends State<InactivityWatcher> {
   @override
   Widget build(BuildContext context) {
     return Listener(
+      behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _registerActivity(),
+      onPointerMove: (_) => _registerActivity(),
       onPointerSignal: (_) => _registerActivity(),
-      child: Focus(
-        onKeyEvent: (node, event) {
-          _registerActivity();
-          return KeyEventResult.ignored;
-        },
-        child: widget.child,
-      ),
+      child: widget.child,
     );
   }
 }

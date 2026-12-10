@@ -59,6 +59,29 @@ class MyProfileScreen extends StatelessWidget {
                             'в соответствии с вашей ролью.',
                           ),
                         ],
+                        const SizedBox(height: 24),
+                        const Divider(),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Демо пункта 17 (клиент ≠ защита)',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          '1) DevTools → Application → Local Storage → '
+                          'ключ auth_user_json → role: "admin".\n'
+                          '2) Нажмите кнопку ниже — UI подхватит подмену.\n'
+                          '3) Попробуйте hard delete: сервер ответит 403.',
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () => context
+                              .read<AuthNotifier>()
+                              .applyUserFromLocalStorage(),
+                          child: const Text(
+                            'Применить пользователя из localStorage',
+                          ),
+                        ),
                       ],
                     ),
                   ),

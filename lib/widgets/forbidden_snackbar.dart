@@ -9,19 +9,15 @@ Future<void> runWithApiFeedback(
 ) async {
   try {
     await action();
-  } on ForbiddenException catch (_) {
+  } on ForbiddenException catch (e) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(apiLoadErrorMessage(const ForbiddenException())),
-      ),
+      SnackBar(content: Text(apiLoadErrorMessage(e))),
     );
-  } on UnauthorizedException catch (_) {
+  } on UnauthorizedException catch (e) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(apiLoadErrorMessage(const UnauthorizedException())),
-      ),
+      SnackBar(content: Text(apiLoadErrorMessage(e))),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,6 +13,7 @@ class AuthNotifier extends ChangeNotifier {
 
   static const accessTokenKey = 'auth_access_token';
   static const refreshTokenKey = 'auth_refresh_token';
+  static const userKey = 'auth_user_json';
   static const loginAtKey = 'auth_login_at';
   static const lastActivityAtKey = 'auth_last_activity_at';
 
@@ -49,6 +52,7 @@ class AuthNotifier extends ChangeNotifier {
 
     _accessToken = _prefs.getString(accessTokenKey);
     _refreshToken = _prefs.getString(refreshTokenKey);
+    _user = _readCachedUser();
 
     if (_accessToken == null || _refreshToken == null) {
       await _clearSession(persist: false);
@@ -58,7 +62,9 @@ class AuthNotifier extends ChangeNotifier {
     }
 
     try {
+      // Сервер — источник правды для роли при нормальном restore.
       _user = await _api.me();
+      await _persistUser();
       await touchActivity();
     } on UnauthorizedException {
       final ok = await refreshTokens();
@@ -66,9 +72,9 @@ class AuthNotifier extends ChangeNotifier {
         await logout();
       }
     } on ApiException {
-      await logout();
+      // Сеть/сервер: оставляем кэш UI, токены не сбрасываем.
     } catch (_) {
-      await logout();
+      // То же: офлайн-режим с кэшированным пользователем.
     }
 
     _restoring = false;
@@ -143,6 +149,7 @@ class AuthNotifier extends ChangeNotifier {
       _refreshToken = tokens.refreshToken;
       await _persistTokens();
       _user = await _api.me();
+      await _persistUser();
       notifyListeners();
       return true;
     } catch (_) {
@@ -158,12 +165,21 @@ class AuthNotifier extends ChangeNotifier {
   Future<void> touchActivity() async {
     final now = DateTime.now().toUtc().toIso8601String();
     await _prefs.setString(lastActivityAtKey, now);
-    notifyListeners();
   }
 
   Future<void> reloadUser() async {
     if (!isAuthenticated) return;
     _user = await _api.me();
+    await _persistUser();
+    notifyListeners();
+  }
+
+  /// Пункт 17: после правки `auth_user_json` в DevTools перечитать UI-роль
+  /// из localStorage без запроса /auth/me (токен остаётся прежним).
+  Future<void> applyUserFromLocalStorage() async {
+    final cached = _readCachedUser();
+    if (cached == null) return;
+    _user = cached;
     notifyListeners();
   }
 
@@ -176,6 +192,7 @@ class AuthNotifier extends ChangeNotifier {
     await _prefs.setString(refreshTokenKey, _refreshToken!);
     await _prefs.setString(loginAtKey, now);
     await _prefs.setString(lastActivityAtKey, now);
+    await _persistUser();
     notifyListeners();
   }
 
@@ -188,6 +205,30 @@ class AuthNotifier extends ChangeNotifier {
     }
   }
 
+  Future<void> _persistUser() async {
+    final user = _user;
+    if (user == null) {
+      await _prefs.remove(userKey);
+      return;
+    }
+    await _prefs.setString(userKey, jsonEncode(user.toJson()));
+  }
+
+  AppUser? _readCachedUser() {
+    final raw = _prefs.getString(userKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final map = jsonDecode(raw);
+      if (map is Map<String, dynamic>) {
+        return AppUser.fromJson(map);
+      }
+      if (map is Map) {
+        return AppUser.fromJson(Map<String, dynamic>.from(map));
+      }
+    } catch (_) {}
+    return null;
+  }
+
   Future<void> _clearSession({required bool persist}) async {
     _user = null;
     _accessToken = null;
@@ -195,6 +236,7 @@ class AuthNotifier extends ChangeNotifier {
     if (persist) {
       await _prefs.remove(accessTokenKey);
       await _prefs.remove(refreshTokenKey);
+      await _prefs.remove(userKey);
       await _prefs.remove(loginAtKey);
       await _prefs.remove(lastActivityAtKey);
     }
