@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'responsive_dialog.dart';
+
 class UnsavedChangesScope extends StatelessWidget {
   final bool dirty;
   final Widget child;
@@ -12,24 +14,12 @@ class UnsavedChangesScope extends StatelessWidget {
   });
 
   Future<bool> _confirmLeave(BuildContext context) async {
-    final result = await showDialog<bool>(
+    final result = await showConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Несохранённые изменения'),
-        content: const Text(
-          'Есть несохранённые изменения. Закрыть форму без сохранения?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Остаться'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Закрыть'),
-          ),
-        ],
-      ),
+      title: 'Несохранённые изменения',
+      message: 'Есть несохранённые изменения. Закрыть форму без сохранения?',
+      cancelLabel: 'Остаться',
+      confirmLabel: 'Закрыть',
     );
     return result == true;
   }

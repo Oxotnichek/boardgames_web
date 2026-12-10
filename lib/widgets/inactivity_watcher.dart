@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/auth_notifier.dart';
+import 'responsive_dialog.dart';
 
 typedef InactivityCallback = void Function();
 
@@ -115,20 +116,12 @@ class _InactivityWatcherState extends State<InactivityWatcher> {
 }
 
 Future<void> showInactivityWarningDialog(BuildContext context) {
-  return showDialog<void>(
+  return showInfoDialog(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Сессия скоро завершится'),
-      content: const Text(
+    title: 'Сессия скоро завершится',
+    message:
         'Нет активности более 2,5 минут. Через 30 секунд вы будете '
         'автоматически разлогинены.',
-      ),
-      actions: [
-        FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Продолжить работу'),
-        ),
-      ],
-    ),
+    okLabel: 'Продолжить работу',
   );
 }

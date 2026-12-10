@@ -41,19 +41,53 @@ Future<bool?> showConfirmDialog({
             const SizedBox(height: 12),
             Text(message),
             const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
                   child: Text(cancelLabel),
                 ),
-                const SizedBox(width: 8),
                 FilledButton(
                   onPressed: () => Navigator.pop(context, true),
                   child: Text(confirmLabel),
                 ),
               ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+Future<void> showInfoDialog({
+  required BuildContext context,
+  required String title,
+  required String message,
+  String okLabel = 'Понятно',
+}) {
+  return showAppDialog<void>(
+    context: context,
+    builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            Text(message),
+            const SizedBox(height: 20),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(okLabel),
+              ),
             ),
           ],
         ),

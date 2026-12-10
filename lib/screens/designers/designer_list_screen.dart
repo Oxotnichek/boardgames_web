@@ -16,6 +16,7 @@ import '../../widgets/entity_card_list.dart';
 import '../../widgets/entity_table.dart';
 import '../../widgets/list_states.dart';
 import '../../widgets/pagination_bar.dart';
+import '../../widgets/responsive_dialog.dart';
 
 class DesignerListScreen extends StatefulWidget {
   final DesignerQuery initialQuery;
@@ -66,22 +67,11 @@ class _DesignerListScreenState extends State<DesignerListScreen> {
   }
 
   Future<void> _confirmSoftDelete(Designer designer) async {
-    final ok = await showDialog<bool>(
+    final ok = await showConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Логическое удаление'),
-        content: Text('Скрыть «${designer.fullName}»?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить'),
-          ),
-        ],
-      ),
+      title: 'Логическое удаление',
+      message: 'Скрыть «${designer.fullName}»?',
+      confirmLabel: 'Удалить',
     );
     if (ok == true && mounted) {
       await runWithApiFeedback(
@@ -92,22 +82,11 @@ class _DesignerListScreenState extends State<DesignerListScreen> {
   }
 
   Future<void> _confirmHardDelete(Designer designer) async {
-    final ok = await showDialog<bool>(
+    final ok = await showConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Физическое удаление'),
-        content: Text('Удалить «${designer.fullName}» навсегда?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить навсегда'),
-          ),
-        ],
-      ),
+      title: 'Физическое удаление',
+      message: 'Удалить «${designer.fullName}» навсегда?',
+      confirmLabel: 'Удалить навсегда',
     );
     if (ok == true && mounted) {
       await runWithApiFeedback(

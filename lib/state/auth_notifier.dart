@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../auth/auth_api.dart';
 import '../core/api_exceptions.dart';
+import '../core/api_messages.dart';
 import '../models/app_user.dart';
 import '../models/role.dart';
 
@@ -93,12 +94,8 @@ class AuthNotifier extends ChangeNotifier {
       );
       await _applySession(session);
       return true;
-    } on UnauthorizedException {
-      _lastError = 'Неверный логин или пароль';
-      notifyListeners();
-      return false;
     } on ApiException catch (e) {
-      _lastError = e.toString();
+      _lastError = apiUserMessage(e, action: 'войти');
       notifyListeners();
       return false;
     } catch (e) {
@@ -122,13 +119,8 @@ class AuthNotifier extends ChangeNotifier {
       );
       await _applySession(session);
       return true;
-    } on ValidationException catch (e) {
-      final first = e.errors.values.where((v) => v.isNotEmpty).firstOrNull;
-      _lastError = first ?? e.message;
-      notifyListeners();
-      return false;
     } on ApiException catch (e) {
-      _lastError = e.toString();
+      _lastError = apiUserMessage(e, action: 'зарегистрироваться');
       notifyListeners();
       return false;
     } catch (e) {

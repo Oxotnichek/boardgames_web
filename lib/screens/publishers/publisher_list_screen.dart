@@ -18,6 +18,7 @@ import '../../widgets/entity_card_list.dart';
 import '../../widgets/entity_table.dart';
 import '../../widgets/list_states.dart';
 import '../../widgets/pagination_bar.dart';
+import '../../widgets/responsive_dialog.dart';
 
 class PublisherListScreen extends StatefulWidget {
   final PublisherQuery initialQuery;
@@ -88,21 +89,12 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
     final count = await gamesRepo.countByPublisher(publisherId);
     if (count == 0) return true;
     if (!mounted) return false;
-    await showDialog<void>(
+    await showInfoDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Удаление невозможно'),
-        content: Text(
+      title: 'Удаление невозможно',
+      message:
           'У издательства есть связанные игры ($count). '
           'Сначала удалите или переназначьте игры.',
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Понятно'),
-          ),
-        ],
-      ),
     );
     return false;
   }
@@ -110,22 +102,11 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
   Future<void> _confirmSoftDelete(Publisher publisher) async {
     if (!await _canDeletePublisher(publisher.id)) return;
     if (!mounted) return;
-    final ok = await showDialog<bool>(
+    final ok = await showConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Логическое удаление'),
-        content: Text('Скрыть «${publisher.name}»?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить'),
-          ),
-        ],
-      ),
+      title: 'Логическое удаление',
+      message: 'Скрыть «${publisher.name}»?',
+      confirmLabel: 'Удалить',
     );
     if (ok == true && mounted) {
       await runWithApiFeedback(
@@ -137,22 +118,11 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
 
   Future<void> _confirmHardDelete(Publisher publisher) async {
     if (!mounted) return;
-    final ok = await showDialog<bool>(
+    final ok = await showConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Физическое удаление'),
-        content: Text('Удалить «${publisher.name}» навсегда?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить навсегда'),
-          ),
-        ],
-      ),
+      title: 'Физическое удаление',
+      message: 'Удалить «${publisher.name}» навсегда?',
+      confirmLabel: 'Удалить навсегда',
     );
     if (ok == true && mounted) {
       try {
@@ -172,22 +142,11 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
   Future<void> _confirmDeleteSelected() async {
     final notifier = context.read<PublisherListNotifier>();
     final count = notifier.selected.length;
-    final ok = await showDialog<bool>(
+    final ok = await showConfirmDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Удалить выбранные'),
-        content: Text('Логически удалить выбранные записи ($count)?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить'),
-          ),
-        ],
-      ),
+      title: 'Удалить выбранные',
+      message: 'Логически удалить выбранные записи ($count)?',
+      confirmLabel: 'Удалить',
     );
     if (ok == true && mounted) {
       await runWithApiFeedback(context, () => notifier.deleteSelected());

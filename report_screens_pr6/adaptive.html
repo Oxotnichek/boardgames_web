@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Адаптив — каталог игр</title>
+  <style>
+    :root {
+      --green: #2f6f4e;
+      --bg: #f3f6f4;
+      --card: #fff;
+      --line: #d5e0d9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: #1c2b22;
+    }
+    .app { min-height: 100vh; display: flex; flex-direction: column; }
+    header {
+      background: var(--green);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+    .actions { display: flex; gap: 8px; }
+    .icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: rgba(255,255,255,.15);
+      display: grid; place-items: center; font-size: 14px;
+    }
+    .shell { flex: 1; display: flex; min-height: 0; }
+    .rail {
+      display: none;
+      width: 72px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 12px 8px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rail.extended { width: 168px; }
+    .rail .item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px; border-radius: 10px; color: #44574c;
+      font-size: 13px;
+    }
+    .rail .item.active { background: #e4f0e9; color: var(--green); font-weight: 600; }
+    .rail .label { display: none; }
+    .rail.extended .label { display: inline; }
+    main {
+      flex: 1;
+      padding: 16px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .search {
+      background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 12px; color: #6a7b71;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; border-radius: 999px;
+      padding: 6px 12px; font-size: 12px;
+    }
+    .cards {
+      display: grid; grid-template-columns: 1fr; gap: 10px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .card h3 {
+      margin: 0 0 4px; font-size: 15px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .card p { margin: 0; color: #5d6e64; font-size: 13px; }
+    .table-wrap { display: none; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    th { background: #eef5f0; }
+    td.title { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bottom-nav {
+      display: flex; border-top: 1px solid var(--line); background: #fff;
+      justify-content: space-around; padding: 8px 0;
+    }
+    .bottom-nav .item { text-align: center; font-size: 11px; color: #5d6e64; }
+    .bottom-nav .item.active { color: var(--green); font-weight: 600; }
+    .badge {
+      position: fixed; top: 8px; right: 8px; background: #111; color: #fff;
+      padding: 4px 8px; border-radius: 6px; font-size: 12px; z-index: 9;
+    }
+
+    /* 768+ */
+    @media (min-width: 768px) {
+      .rail { display: flex; }
+      .bottom-nav { display: none; }
+      .cards { grid-template-columns: 1fr 1fr; }
+    }
+    /* 1280+ */
+    @media (min-width: 1280px) {
+      .rail { width: 168px; }
+      .rail .label { display: inline; }
+      .cards { display: none; }
+      .table-wrap { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="badge" id="wbadge"></div>
+  <div class="app">
+    <header>
+      <h1>Каталог игр</h1>
+      <div class="actions">
+        <div class="icon" title="Мой профиль">👤</div>
+        <div class="icon" title="Выход">⎋</div>
+      </div>
+    </header>
+    <div class="shell">
+      <aside class="rail" id="rail">
+        <div class="item active"><span>🎲</span><span class="label">Игры</span></div>
+        <div class="item"><span>🖌</span><span class="label">Дизайнеры</span></div>
+        <div class="item"><span>🏷</span><span class="label">Жанры</span></div>
+        <div class="item"><span>🏢</span><span class="label">Издательства</span></div>
+      </aside>
+      <main>
+        <div class="search">Поиск по названию или артикулу (SKU)</div>
+        <div class="filters">
+          <span class="chip">Жанр</span>
+          <span class="chip">Издательство</span>
+          <span class="chip">Год от</span>
+          <span class="chip">Год до</span>
+          <span class="chip">Сбросить</span>
+        </div>
+        <div class="cards">
+          <div class="card"><h3>Катан — очень длинное название для ellipsis</h3><p>1995 · 3–4 игр. · 90 мин</p></div>
+          <div class="card"><h3>Ticket to Ride</h3><p>2004 · 2–5 игр. · 60 мин</p></div>
+          <div class="card"><h3>Каркассон</h3><p>2000 · 2–5 игр. · 45 мин</p></div>
+          <div class="card"><h3>7 Wonders</h3><p>2010 · 2–7 игр. · 30 мин</p></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Название</th><th>Год</th><th>Время</th><th>Игроки</th><th>Остаток</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="title">Катан — очень длинное название для ellipsis</td><td>1995</td><td>90</td><td>3–4</td><td>2/5</td></tr>
+              <tr><td class="title">Ticket to Ride</td><td>2004</td><td>60</td><td>2–5</td><td>1/3</td></tr>
+              <tr><td class="title">Каркассон</td><td>2000</td><td>45</td><td>2–5</td><td>4/4</td></tr>
+              <tr><td class="title">7 Wonders</td><td>2010</td><td>30</td><td>2–7</td><td>3/6</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+    <nav class="bottom-nav">
+      <div class="item active">Игры</div>
+      <div class="item">Дизайнеры</div>
+      <div class="item">Жанры</div>
+      <div class="item">Издательства</div>
+    </nav>
+  </div>
+  <script>
+    document.getElementById('wbadge').textContent = window.innerWidth + ' px';
+    window.addEventListener('resize', () => {
+      document.getElementById('wbadge').textContent = window.innerWidth + ' px';
+    });
+  </script>
+</body>
+</html>
