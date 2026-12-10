@@ -1,25 +1,47 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:flutter_web_plugins/url_strategy.dart';
+﻿import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'repositories/board_game_repository.dart';
-import 'repositories/in_memory_board_game_repository.dart';
-import 'repositories/in_memory_publisher_repository.dart';
+import 'repositories/club_member_repository.dart';
+import 'repositories/designer_repository.dart';
+import 'repositories/genre_repository.dart';
+import 'repositories/persistent_board_game_repository.dart';
+import 'repositories/persistent_club_member_repository.dart';
+import 'repositories/persistent_designer_repository.dart';
+import 'repositories/persistent_genre_repository.dart';
+import 'repositories/persistent_publisher_repository.dart';
 import 'repositories/publisher_repository.dart';
 import 'router.dart';
 import 'state/board_game_list_notifier.dart';
+import 'state/club_member_list_notifier.dart';
+import 'state/designer_list_notifier.dart';
+import 'state/genre_list_notifier.dart';
 import 'state/publisher_list_notifier.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
+  final prefs = await SharedPreferences.getInstance();
+
   runApp(
     MultiProvider(
       providers: [
         Provider<BoardGameRepository>(
-          create: (_) => InMemoryBoardGameRepository(),
+          create: (_) => PersistentBoardGameRepository(prefs),
         ),
         Provider<PublisherRepository>(
-          create: (_) => InMemoryPublisherRepository(),
+          create: (_) => PersistentPublisherRepository(prefs),
+        ),
+        Provider<DesignerRepository>(
+          create: (_) => PersistentDesignerRepository(prefs),
+        ),
+        Provider<GenreRepository>(
+          create: (_) => PersistentGenreRepository(prefs),
+        ),
+        Provider<ClubMemberRepository>(
+          create: (_) => PersistentClubMemberRepository(prefs),
         ),
         ChangeNotifierProvider(
           create: (context) =>
@@ -28,6 +50,18 @@ void main() {
         ChangeNotifierProvider(
           create: (context) =>
               PublisherListNotifier(context.read<PublisherRepository>()),
+        ),
+        ChangeNotifierProvider(
+          create: (context) =>
+              DesignerListNotifier(context.read<DesignerRepository>()),
+        ),
+        ChangeNotifierProvider(
+          create: (context) =>
+              GenreListNotifier(context.read<GenreRepository>()),
+        ),
+        ChangeNotifierProvider(
+          create: (context) =>
+              ClubMemberListNotifier(context.read<ClubMemberRepository>()),
         ),
       ],
       child: const BoardGamesApp(),

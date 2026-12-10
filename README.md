@@ -1,7 +1,17 @@
-# Каталог настольных игр (Практика 2)
+# Каталог настольных игр (Практика 2–3)
 
-Тема: **настольные игры + издательства**.  
-Списки с поиском, фильтрами, сортировкой, пагинацией и параметрами в URL. Данные в памяти.
+Flutter Web: списки, поиск, фильтры, пагинация, формы, валидация и связи сущностей.  
+Данные в `SharedPreferences` (localStorage), ключи `*_v1`.
+
+## Сущности и связи
+
+| Сущность | Связи |
+|----------|--------|
+| **BoardGame** | M:1 Publisher, M:N Genre, M:N Designer |
+| **Designer** | M:N BoardGame |
+| **Genre** | M:N BoardGame |
+| **Publisher** | 1:N BoardGame |
+| **ClubMember** | 1:1 MembershipCard |
 
 ## Запуск
 
@@ -12,28 +22,19 @@ flutter run -d chrome
 
 ## Маршруты
 
-- `/` — главная
-- `/games?search=...&genreId=1&publisherId=4&yearFrom=2010&yearTo=2020&sort=year,desc&page=2&size=10`
-- `/games/:id` — карточка игры
-- `/publishers?...` — список издательств
-- `/publishers/:id` — карточка издательства
+- `/games`, `/games/new`, `/games/:id`, `/games/:id/edit`
+- `/designers`, `/genres`, `/publishers`, `/members` — аналогично
 
-## Слои
+## ПР3: что реализовано
 
-`models` → `repositories` → `state` → `screens` / `widgets`
+- CRUD + списки с поиском/фильтрами/пагинацией/soft-hard delete для всех пяти сущностей
+- `toJson` / `fromJson`, persistent-репозитории
+- Валидаторы в `lib/validation/validators.dart`
+- Связи в форме игры: dropdown издательства, chips жанров и дизайнеров
+- Каскад: при выборе издательства сужается список дизайнеров
+- Уникальность SKU и e-mail
+- Запрет удаления издательства со связанными играми
+- `PopScope` — предупреждение о несохранённых изменениях
+- Форма участника с вложенным билетом
 
-Виджеты не обращаются к репозиторию напрямую (кроме справочника издательств в фильтре списка игр). Состояние списков — через `provider`.
-
-## Ошибка в deleteMany (на оценку «4»)
-
-В учебном примере было:
-
-```dart
-final i = _books.indexWhere((b) => b.id == id && !b[i].isDeleted);
-```
-
-`b` — элемент списка, у него нет оператора `[]`. Нужно проверять сам элемент:
-
-```dart
-final i = _games.indexWhere((g) => g.id == id && !g.isDeleted);
-```
+Репозиторий: https://github.com/Oxotnichek/boardgames_web

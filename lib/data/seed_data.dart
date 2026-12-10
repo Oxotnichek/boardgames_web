@@ -1,15 +1,113 @@
-import '../models/board_game.dart';
+﻿import '../models/board_game.dart';
+import '../models/club_member.dart';
+import '../models/designer.dart';
 import '../models/genre.dart';
+import '../models/membership_card.dart';
 import '../models/publisher.dart';
 
 const seedGenres = <Genre>[
-  Genre(id: 1, name: 'Стратегия'),
-  Genre(id: 2, name: 'Семейная'),
-  Genre(id: 3, name: 'Кооператив'),
-  Genre(id: 4, name: 'Карточная'),
-  Genre(id: 5, name: 'Приключение'),
-  Genre(id: 6, name: 'Экономика'),
-  Genre(id: 7, name: 'Вечеринка'),
+  Genre(
+    id: 1,
+    name: 'Стратегия',
+    description: 'Тактическое планирование, контроль территории и долгосрочные цели.',
+  ),
+  Genre(
+    id: 2,
+    name: 'Семейная',
+    description: 'Понятные правила и комфортный темп для игроков разного возраста.',
+  ),
+  Genre(
+    id: 3,
+    name: 'Кооператив',
+    description: 'Участники объединяются против сценария или системы игры.',
+  ),
+  Genre(
+    id: 4,
+    name: 'Карточная',
+    description: 'Основные механики построены на колодах и разыгрывании карт.',
+  ),
+  Genre(
+    id: 5,
+    name: 'Приключение',
+    description: 'Сюжетные кампании, исследование мира и развитие персонажей.',
+  ),
+  Genre(
+    id: 6,
+    name: 'Экономика',
+    description: 'Управление ресурсами, торговля и построение движка развития.',
+  ),
+  Genre(
+    id: 7,
+    name: 'Вечеринка',
+    description: 'Лёгкие игры на общение, юмор и быстрые раунды для компании.',
+  ),
+];
+
+const seedDesigners = <Designer>[
+  Designer(
+    id: 1,
+    firstName: 'Alan R.',
+    lastName: 'Moon',
+    country: 'США',
+    email: 'alan.moon@example.com',
+    bio: 'Автор серии Ticket to Ride и десятков евростратегий.',
+  ),
+  Designer(
+    id: 2,
+    firstName: 'Klaus',
+    lastName: 'Teuber',
+    country: 'Германия',
+    email: 'klaus.teuber@example.com',
+    bio: 'Создатель Catan и ряда дополнений к культовой франшизе.',
+  ),
+  Designer(
+    id: 3,
+    firstName: 'Klaus-Jürgen',
+    lastName: 'Wrede',
+    country: 'Германия',
+    email: 'kj.wrede@example.com',
+    bio: 'Дизайнер Каркассона и нескольких тайловых стратегий.',
+  ),
+  Designer(
+    id: 4,
+    firstName: 'Matt',
+    lastName: 'Leacock',
+    country: 'США',
+    email: 'matt.leacock@example.com',
+    bio: 'Автор Pandemic и других кооперативных систем.',
+  ),
+  Designer(
+    id: 5,
+    firstName: 'Antoine',
+    lastName: 'Bauza',
+    country: 'Франция',
+    email: 'antoine.bauza@example.com',
+    bio: 'Создатель 7 Wonders, Dixit и ряда карточных хитов.',
+  ),
+  Designer(
+    id: 6,
+    firstName: 'Michael',
+    lastName: 'Kiesling',
+    country: 'Германия',
+    email: 'm.kiesling@example.com',
+    bio: 'Соавтор Azul и абстрактных головоломок на поле.',
+  ),
+  Designer(
+    id: 7,
+    firstName: 'Elizabeth',
+    lastName: 'Hargrave',
+    country: 'США',
+    email: 'e.hargrave@example.com',
+    bio: 'Автор Wingspan; сочетает тематику природы и евромеханики.',
+  ),
+  Designer(
+    id: 8,
+    firstName: 'Jamey',
+    lastName: 'Stegmaier',
+    country: 'США',
+    email: 'jamey.stegmaier@example.com',
+    bio: 'Основатель Stonemaier Games; автор Scythe и Everdell.',
+  ),
 ];
 
 const seedPublishers = <Publisher>[
@@ -95,6 +193,113 @@ const seedPublishers = <Publisher>[
   ),
 ];
 
+final seedClubMembers = <ClubMember>[
+  ClubMember(
+    id: 1,
+    firstName: 'Иван',
+    lastName: 'Петров',
+    email: 'ivan.petrov@club.example',
+    phone: '+7 916 100-11-01',
+    card: MembershipCard(
+      number: 'BC-2024-001',
+      issuedAt: DateTime(2024, 1, 10),
+      expiresAt: DateTime(2026, 1, 10),
+      status: 'active',
+    ),
+  ),
+  ClubMember(
+    id: 2,
+    firstName: 'Мария',
+    lastName: 'Сидорова',
+    email: 'maria.sidorova@club.example',
+    phone: '+7 903 200-22-02',
+    card: MembershipCard(
+      number: 'BC-2024-002',
+      issuedAt: DateTime(2024, 3, 5),
+      expiresAt: DateTime(2026, 3, 5),
+      status: 'active',
+    ),
+  ),
+  ClubMember(
+    id: 3,
+    firstName: 'Алексей',
+    lastName: 'Козлов',
+    email: 'alex.kozlov@club.example',
+    phone: '+7 925 300-33-03',
+    card: MembershipCard(
+      number: 'BC-2023-003',
+      issuedAt: DateTime(2023, 6, 1),
+      expiresAt: DateTime(2024, 6, 1),
+      status: 'expired',
+    ),
+  ),
+  ClubMember(
+    id: 4,
+    firstName: 'Елена',
+    lastName: 'Новикова',
+    email: 'elena.novikova@club.example',
+    phone: '+7 917 400-44-04',
+    card: MembershipCard(
+      number: 'BC-2024-004',
+      issuedAt: DateTime(2024, 5, 20),
+      expiresAt: DateTime(2026, 5, 20),
+      status: 'active',
+    ),
+  ),
+  ClubMember(
+    id: 5,
+    firstName: 'Дмитрий',
+    lastName: 'Волков',
+    email: 'dmitry.volkov@club.example',
+    phone: '+7 926 500-55-05',
+    card: MembershipCard(
+      number: 'BC-2022-005',
+      issuedAt: DateTime(2022, 9, 15),
+      expiresAt: DateTime(2023, 9, 15),
+      status: 'blocked',
+    ),
+  ),
+  ClubMember(
+    id: 6,
+    firstName: 'Ольга',
+    lastName: 'Морозова',
+    email: 'olga.morozova@club.example',
+    phone: '+7 915 600-66-06',
+    card: MembershipCard(
+      number: 'BC-2024-006',
+      issuedAt: DateTime(2024, 8, 1),
+      expiresAt: DateTime(2026, 8, 1),
+      status: 'active',
+    ),
+  ),
+  ClubMember(
+    id: 7,
+    firstName: 'Сергей',
+    lastName: 'Фёдоров',
+    email: 'sergey.fedorov@club.example',
+    phone: '+7 910 700-77-07',
+    card: MembershipCard(
+      number: 'BC-2024-007',
+      issuedAt: DateTime(2024, 2, 14),
+      expiresAt: DateTime(2026, 2, 14),
+      status: 'active',
+    ),
+  ),
+  ClubMember(
+    id: 8,
+    firstName: 'Анна',
+    lastName: 'Белова',
+    email: 'anna.belova@club.example',
+    phone: '+7 921 800-88-08',
+    card: MembershipCard(
+      number: 'BC-2023-008',
+      issuedAt: DateTime(2023, 11, 30),
+      expiresAt: DateTime(2025, 11, 30),
+      status: 'expired',
+    ),
+  ),
+];
+
 const seedBoardGames = <BoardGame>[
   BoardGame(
     id: 1,
@@ -108,6 +313,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 1.8,
     publisherId: 5,
     genreIds: [2, 6],
+    designerIds: [1],
     stockTotal: 12,
     stockAvailable: 7,
   ),
@@ -123,6 +329,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 2.3,
     publisherId: 4,
     genreIds: [2, 6],
+    designerIds: [2],
     stockTotal: 15,
     stockAvailable: 9,
   ),
@@ -138,6 +345,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 1.9,
     publisherId: 1,
     genreIds: [2],
+    designerIds: [3],
     stockTotal: 20,
     stockAvailable: 14,
   ),
@@ -153,6 +361,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 2.4,
     publisherId: 4,
     genreIds: [3, 2],
+    designerIds: [4],
     stockTotal: 10,
     stockAvailable: 4,
   ),
@@ -168,6 +377,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 2.3,
     publisherId: 4,
     genreIds: [4, 6],
+    designerIds: [5],
     stockTotal: 18,
     stockAvailable: 11,
   ),
@@ -183,6 +393,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 1.8,
     publisherId: 4,
     genreIds: [2],
+    designerIds: [6],
     stockTotal: 22,
     stockAvailable: 16,
   ),
@@ -198,6 +409,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 2.4,
     publisherId: 7,
     genreIds: [6, 2],
+    designerIds: [7],
     stockTotal: 9,
     stockAvailable: 3,
   ),
@@ -213,6 +425,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 3.4,
     publisherId: 7,
     genreIds: [1, 6],
+    designerIds: [8],
     stockTotal: 8,
     stockAvailable: 2,
   ),
@@ -228,6 +441,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 3.9,
     publisherId: 6,
     genreIds: [3, 5],
+    designerIds: [4, 8],
     stockTotal: 5,
     stockAvailable: 1,
   ),
@@ -243,6 +457,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 3.3,
     publisherId: 3,
     genreIds: [3, 4, 5],
+    designerIds: [4],
     stockTotal: 11,
     stockAvailable: 6,
   ),
@@ -258,6 +473,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 3.7,
     publisherId: 3,
     genreIds: [1, 5],
+    designerIds: [4],
     stockTotal: 6,
     stockAvailable: 2,
   ),
@@ -273,6 +489,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 1.3,
     publisherId: 8,
     genreIds: [7, 4],
+    designerIds: [1],
     stockTotal: 25,
     stockAvailable: 19,
   ),
@@ -288,6 +505,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 4.4,
     publisherId: 8,
     genreIds: [1, 6],
+    designerIds: [2],
     stockTotal: 4,
     stockAvailable: 1,
   ),
@@ -303,6 +521,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 2.0,
     publisherId: 9,
     genreIds: [3, 4],
+    designerIds: [5],
     stockTotal: 14,
     stockAvailable: 8,
   ),
@@ -318,6 +537,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 2.6,
     publisherId: 2,
     genreIds: [2, 6],
+    designerIds: [2],
     stockTotal: 7,
     stockAvailable: 3,
   ),
@@ -333,6 +553,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 1.2,
     publisherId: 1,
     genreIds: [7],
+    designerIds: [1],
     stockTotal: 30,
     stockAvailable: 21,
   ),
@@ -348,6 +569,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 1.1,
     publisherId: 1,
     genreIds: [7],
+    designerIds: [1],
     stockTotal: 16,
     stockAvailable: 10,
   ),
@@ -363,6 +585,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 3.5,
     publisherId: 10,
     genreIds: [3, 5],
+    designerIds: [8],
     stockTotal: 6,
     stockAvailable: 2,
   ),
@@ -378,6 +601,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 3.8,
     publisherId: 6,
     genreIds: [1],
+    designerIds: [1],
     stockTotal: 8,
     stockAvailable: 5,
   ),
@@ -393,6 +617,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 2.8,
     publisherId: 7,
     genreIds: [6, 2],
+    designerIds: [8],
     stockTotal: 10,
     stockAvailable: 6,
   ),
@@ -408,6 +633,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 3.9,
     publisherId: 4,
     genreIds: [1, 6],
+    designerIds: [2],
     stockTotal: 5,
     stockAvailable: 1,
   ),
@@ -423,6 +649,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 4.0,
     publisherId: 6,
     genreIds: [3, 1],
+    designerIds: [4],
     stockTotal: 7,
     stockAvailable: 3,
   ),
@@ -438,6 +665,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 1.2,
     publisherId: 4,
     genreIds: [7, 4],
+    designerIds: [5],
     stockTotal: 18,
     stockAvailable: 12,
   ),
@@ -453,6 +681,7 @@ const seedBoardGames = <BoardGame>[
     complexity: 3.2,
     publisherId: 4,
     genreIds: [1, 6],
+    designerIds: [2],
     stockTotal: 9,
     stockAvailable: 4,
   ),
@@ -468,6 +697,20 @@ Genre? genreById(int id) {
 Publisher? publisherById(int id) {
   for (final publisher in seedPublishers) {
     if (publisher.id == id) return publisher;
+  }
+  return null;
+}
+
+Designer? designerById(int id) {
+  for (final designer in seedDesigners) {
+    if (designer.id == id) return designer;
+  }
+  return null;
+}
+
+ClubMember? clubMemberById(int id) {
+  for (final member in seedClubMembers) {
+    if (member.id == id) return member;
   }
   return null;
 }

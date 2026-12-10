@@ -1,12 +1,28 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../data/seed_data.dart';
 import '../models/page_result.dart';
 import '../models/publisher.dart';
 import '../models/publisher_query.dart';
+import 'json_list_store.dart';
 import 'publisher_repository.dart';
 
-class InMemoryPublisherRepository implements PublisherRepository {
-  final List<Publisher> _publishers = [...seedPublishers];
-  int _nextId = seedPublishers.length + 1;
+class PersistentPublisherRepository implements PublisherRepository {
+  final JsonListStore _store;
+  final List<Publisher> _publishers;
+  int _nextId;
+
+  String? get migrationMessage => _store.lastMigrationMessage;
+
+  PersistentPublisherRepository(SharedPreferences prefs)
+      : _store = JsonListStore(prefs, 'publishers_v1'),
+        _publishers = [],
+        _nextId = 1 {
+    final rows =
+        _store.loadOrSeed(seedPublishers.map((p) => p.toJson()).toList());
+    _publishers.addAll(rows.map(Publisher.fromJson));
+    _nextId = _maxId(_publishers) + 1;
+  }
 
   @override
   Future<PageResult<Publisher>> find(PublisherQuery q) async {
@@ -88,6 +104,7 @@ class InMemoryPublisherRepository implements PublisherRepository {
       deletedAt: publisher.deletedAt,
     );
     _publishers.add(created);
+    await _persist();
     return created;
   }
 
@@ -96,6 +113,7 @@ class InMemoryPublisherRepository implements PublisherRepository {
     final i = _publishers.indexWhere((p) => p.id == publisher.id);
     if (i == -1) throw StateError('Издательство ${publisher.id} не найдено');
     _publishers[i] = publisher;
+    await _persist();
     return publisher;
   }
 
@@ -104,11 +122,13 @@ class InMemoryPublisherRepository implements PublisherRepository {
     final i = _publishers.indexWhere((p) => p.id == id);
     if (i == -1) throw StateError('Издательство $id не найдено');
     _publishers[i] = _publishers[i].copyWith(deletedAt: DateTime.now());
+    await _persist();
   }
 
   @override
   Future<void> hardDelete(int id) async {
     _publishers.removeWhere((p) => p.id == id);
+    await _persist();
   }
 
   @override
@@ -116,6 +136,7 @@ class InMemoryPublisherRepository implements PublisherRepository {
     final i = _publishers.indexWhere((p) => p.id == id);
     if (i == -1) throw StateError('Издательство $id не найдено');
     _publishers[i] = _publishers[i].copyWith(clearDeletedAt: true);
+    await _persist();
   }
 
   @override
@@ -128,6 +149,19 @@ class InMemoryPublisherRepository implements PublisherRepository {
         count++;
       }
     }
+    if (count > 0) await _persist();
     return count;
+  }
+
+  Future<void> _persist() async {
+    await _store.save(_publishers.map((p) => p.toJson()).toList());
+  }
+
+  static int _maxId(List<Publisher> rows) {
+    var max = 0;
+    for (final row in rows) {
+      if (row.id > max) max = row.id;
+    }
+    return max;
   }
 }

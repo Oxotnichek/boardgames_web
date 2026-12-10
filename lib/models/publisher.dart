@@ -1,3 +1,5 @@
+import 'json_helpers.dart';
+
 class Publisher {
   final int id;
   final String name;
@@ -36,6 +38,28 @@ class Publisher {
       city: city ?? this.city,
       website: website ?? this.website,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'country': country,
+        'foundedYear': foundedYear,
+        'city': city,
+        'website': website,
+        if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
+      };
+
+  factory Publisher.fromJson(Map<String, dynamic> json) {
+    return Publisher(
+      id: jsonInt(json['id']),
+      name: jsonString(json['name']),
+      country: jsonString(json['country']),
+      foundedYear: jsonInt(json['foundedYear']),
+      city: jsonString(json['city']),
+      website: jsonString(json['website']),
+      deletedAt: jsonDateTime(json['deletedAt']),
     );
   }
 }

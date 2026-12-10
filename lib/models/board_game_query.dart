@@ -2,6 +2,7 @@ class BoardGameQuery {
   final String search;
   final int? genreId;
   final int? publisherId;
+  final int? designerId;
   final int? yearFrom;
   final int? yearTo;
   final String sortField;
@@ -14,6 +15,7 @@ class BoardGameQuery {
     this.search = '',
     this.genreId,
     this.publisherId,
+    this.designerId,
     this.yearFrom,
     this.yearTo,
     this.sortField = 'title',
@@ -27,6 +29,7 @@ class BoardGameQuery {
     String? search,
     Object? genreId = _unset,
     Object? publisherId = _unset,
+    Object? designerId = _unset,
     Object? yearFrom = _unset,
     Object? yearTo = _unset,
     String? sortField,
@@ -40,12 +43,12 @@ class BoardGameQuery {
       genreId: genreId == _unset ? this.genreId : genreId as int?,
       publisherId:
           publisherId == _unset ? this.publisherId : publisherId as int?,
+      designerId:
+          designerId == _unset ? this.designerId : designerId as int?,
       yearFrom: yearFrom == _unset ? this.yearFrom : yearFrom as int?,
       yearTo: yearTo == _unset ? this.yearTo : yearTo as int?,
       sortField: sortField ?? this.sortField,
       sortAscending: sortAscending ?? this.sortAscending,
-      // Любое изменение условий отбора возвращает на первую страницу,
-      // если page не задан явно.
       page: page ?? 1,
       size: size ?? this.size,
       includeDeleted: includeDeleted ?? this.includeDeleted,
@@ -57,6 +60,7 @@ class BoardGameQuery {
     if (search.trim().isNotEmpty) params['search'] = search.trim();
     if (genreId != null) params['genreId'] = '$genreId';
     if (publisherId != null) params['publisherId'] = '$publisherId';
+    if (designerId != null) params['designerId'] = '$designerId';
     if (yearFrom != null) params['yearFrom'] = '$yearFrom';
     if (yearTo != null) params['yearTo'] = '$yearTo';
     if (sortField != 'title' || !sortAscending) {
@@ -79,6 +83,7 @@ class BoardGameQuery {
       search: params['search'] ?? '',
       genreId: int.tryParse(params['genreId'] ?? ''),
       publisherId: int.tryParse(params['publisherId'] ?? ''),
+      designerId: int.tryParse(params['designerId'] ?? ''),
       yearFrom: int.tryParse(params['yearFrom'] ?? ''),
       yearTo: int.tryParse(params['yearTo'] ?? ''),
       sortField: sortField,

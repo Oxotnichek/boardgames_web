@@ -163,6 +163,11 @@ class _GameListScreenState extends State<GameListScreen> {
         icon: const Icon(Icons.visibility_outlined),
       ),
       IconButton(
+        tooltip: 'Редактировать',
+        onPressed: () => context.go('/games/${game.id}/edit'),
+        icon: const Icon(Icons.edit_outlined),
+      ),
+      IconButton(
         tooltip: 'Логическое удаление',
         onPressed: () => _confirmSoftDelete(game),
         icon: const Icon(Icons.delete_outline),
@@ -183,6 +188,11 @@ class _GameListScreenState extends State<GameListScreen> {
 
     return AppShell(
       title: 'Каталог игр',
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.go('/games/new'),
+        icon: const Icon(Icons.add),
+        label: const Text('Добавить'),
+      ),
       actions: [
         if (notifier.hasSelection)
           Padding(

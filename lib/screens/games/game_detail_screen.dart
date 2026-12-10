@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 
 import '../../data/seed_data.dart';
 import '../../models/board_game.dart';
+import '../../models/designer.dart';
 import '../../models/publisher.dart';
 import '../../repositories/board_game_repository.dart';
+import '../../repositories/designer_repository.dart';
 import '../../repositories/publisher_repository.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/list_states.dart';
@@ -20,7 +22,9 @@ class GameDetailScreen extends StatefulWidget {
 }
 
 class _GameDetailScreenState extends State<GameDetailScreen> {
-  late Future<({BoardGame? game, Publisher? publisher})> _future;
+  late Future<
+      ({BoardGame? game, Publisher? publisher, List<Designer> designers})>
+      _future;
 
   @override
   void initState() {
@@ -36,22 +40,34 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     }
   }
 
-  Future<({BoardGame? game, Publisher? publisher})> _load() async {
+  Future<
+      ({BoardGame? game, Publisher? publisher, List<Designer> designers})>
+      _load() async {
     final games = context.read<BoardGameRepository>();
     final publishers = context.read<PublisherRepository>();
+    final designersRepo = context.read<DesignerRepository>();
     final game = await games.findById(widget.gameId);
     if (game == null) {
-      return (game: null, publisher: null);
+      return (
+        game: null,
+        publisher: null,
+        designers: const <Designer>[],
+      );
     }
     final publisher = await publishers.findById(game.publisherId);
-    return (game: game, publisher: publisher);
+    final allDesigners = await designersRepo.findAll(includeDeleted: true);
+    final designers = allDesigners
+        .where((d) => game.designerIds.contains(d.id))
+        .toList(growable: false);
+    return (game: game, publisher: publisher, designers: designers);
   }
 
   @override
   Widget build(BuildContext context) {
     return AppShell(
       title: 'Карточка игры',
-      body: FutureBuilder<({BoardGame? game, Publisher? publisher})>(
+      body: FutureBuilder<
+          ({BoardGame? game, Publisher? publisher, List<Designer> designers})>(
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -76,6 +92,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
           final publisher = snapshot.data?.publisher;
           final genres = game.genreIds
               .map((id) => genreById(id)?.name ?? '#$id')
+              .join(', ');
+          final designerNames = snapshot.data!.designers
+              .map((d) => d.fullName)
               .join(', ');
 
           return ListView(
@@ -104,6 +123,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               _row('Сложность', game.complexity.toStringAsFixed(1)),
               _row('Жанры', genres),
               _row(
+                'Дизайнеры',
+                designerNames.isEmpty ? '—' : designerNames,
+              ),
+              _row(
                 'Издательство',
                 publisher?.name ?? '#${game.publisherId}',
               ),
@@ -118,6 +141,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                   OutlinedButton(
                     onPressed: () => context.go('/games'),
                     child: const Text('К списку'),
+                  ),
+                  FilledButton.tonal(
+                    onPressed: () => context.go('/games/${game.id}/edit'),
+                    child: const Text('Редактировать'),
                   ),
                   if (publisher != null)
                     FilledButton.tonal(

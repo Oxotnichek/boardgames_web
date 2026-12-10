@@ -1,3 +1,5 @@
+import 'json_helpers.dart';
+
 class BoardGame {
   final int id;
   final String title;
@@ -10,6 +12,7 @@ class BoardGame {
   final double complexity;
   final int publisherId;
   final List<int> genreIds;
+  final List<int> designerIds;
   final int stockTotal;
   final int stockAvailable;
   final DateTime? deletedAt;
@@ -26,6 +29,7 @@ class BoardGame {
     required this.complexity,
     required this.publisherId,
     required this.genreIds,
+    required this.designerIds,
     required this.stockTotal,
     required this.stockAvailable,
     this.deletedAt,
@@ -47,6 +51,7 @@ class BoardGame {
     double? complexity,
     int? publisherId,
     List<int>? genreIds,
+    List<int>? designerIds,
     int? stockTotal,
     int? stockAvailable,
     DateTime? deletedAt,
@@ -64,9 +69,48 @@ class BoardGame {
       complexity: complexity ?? this.complexity,
       publisherId: publisherId ?? this.publisherId,
       genreIds: genreIds ?? this.genreIds,
+      designerIds: designerIds ?? this.designerIds,
       stockTotal: stockTotal ?? this.stockTotal,
       stockAvailable: stockAvailable ?? this.stockAvailable,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'sku': sku,
+        'year': year,
+        'minPlayers': minPlayers,
+        'maxPlayers': maxPlayers,
+        'playTimeMinutes': playTimeMinutes,
+        'ageFrom': ageFrom,
+        'complexity': complexity,
+        'publisherId': publisherId,
+        'genreIds': genreIds,
+        'designerIds': designerIds,
+        'stockTotal': stockTotal,
+        'stockAvailable': stockAvailable,
+        if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
+      };
+
+  factory BoardGame.fromJson(Map<String, dynamic> json) {
+    return BoardGame(
+      id: jsonInt(json['id']),
+      title: jsonString(json['title']),
+      sku: jsonString(json['sku']),
+      year: jsonInt(json['year']),
+      minPlayers: jsonInt(json['minPlayers'], fallback: 1),
+      maxPlayers: jsonInt(json['maxPlayers'], fallback: 1),
+      playTimeMinutes: jsonInt(json['playTimeMinutes']),
+      ageFrom: jsonInt(json['ageFrom']),
+      complexity: jsonDouble(json['complexity']),
+      publisherId: jsonInt(json['publisherId']),
+      genreIds: jsonIntList(json['genreIds']),
+      designerIds: jsonIntList(json['designerIds']),
+      stockTotal: jsonInt(json['stockTotal']),
+      stockAvailable: jsonInt(json['stockAvailable']),
+      deletedAt: jsonDateTime(json['deletedAt']),
     );
   }
 }

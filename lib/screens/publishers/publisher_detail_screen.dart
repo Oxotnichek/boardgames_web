@@ -70,6 +70,11 @@ class PublisherDetailScreen extends StatelessWidget {
                     child: const Text('К списку'),
                   ),
                   FilledButton.tonal(
+                    onPressed: () =>
+                        context.go('/publishers/${publisher.id}/edit'),
+                    child: const Text('Редактировать'),
+                  ),
+                  FilledButton.tonal(
                     onPressed: () => context.go(
                       Uri(
                         path: '/games',

@@ -5,7 +5,13 @@ import '../models/page_result.dart';
 abstract interface class BoardGameRepository {
   Future<PageResult<BoardGame>> find(BoardGameQuery query);
 
+  Future<List<BoardGame>> findAll({bool includeDeleted = false});
+
   Future<BoardGame?> findById(int id);
+
+  Future<bool> skuExists(String sku, {int? excludingId});
+
+  Future<int> countByPublisher(int publisherId);
 
   Future<BoardGame> create(BoardGame game);
 

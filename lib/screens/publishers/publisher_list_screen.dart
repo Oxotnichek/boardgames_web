@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/publisher.dart';
 import '../../models/publisher_query.dart';
+import '../../repositories/board_game_repository.dart';
 import '../../state/load_status.dart';
 import '../../state/publisher_list_notifier.dart';
 import '../../widgets/app_shell.dart';
@@ -78,7 +79,33 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
     context.go(uri.toString());
   }
 
+  Future<bool> _canDeletePublisher(int publisherId) async {
+    final gamesRepo = context.read<BoardGameRepository>();
+    final count = await gamesRepo.countByPublisher(publisherId);
+    if (count == 0) return true;
+    if (!mounted) return false;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Удаление невозможно'),
+        content: Text(
+          'У издательства есть связанные игры ($count). '
+          'Сначала удалите или переназначьте игры.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Понятно'),
+          ),
+        ],
+      ),
+    );
+    return false;
+  }
+
   Future<void> _confirmSoftDelete(Publisher publisher) async {
+    if (!await _canDeletePublisher(publisher.id)) return;
+    if (!mounted) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -102,6 +129,8 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
   }
 
   Future<void> _confirmHardDelete(Publisher publisher) async {
+    if (!await _canDeletePublisher(publisher.id)) return;
+    if (!mounted) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -172,6 +201,11 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
         icon: const Icon(Icons.visibility_outlined),
       ),
       IconButton(
+        tooltip: 'Редактировать',
+        onPressed: () => context.go('/publishers/${publisher.id}/edit'),
+        icon: const Icon(Icons.edit_outlined),
+      ),
+      IconButton(
         tooltip: 'Логическое удаление',
         onPressed: () => _confirmSoftDelete(publisher),
         icon: const Icon(Icons.delete_outline),
@@ -192,6 +226,11 @@ class _PublisherListScreenState extends State<PublisherListScreen> {
 
     return AppShell(
       title: 'Издательства',
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.go('/publishers/new'),
+        icon: const Icon(Icons.add),
+        label: const Text('Добавить'),
+      ),
       actions: [
         if (notifier.hasSelection)
           Padding(
