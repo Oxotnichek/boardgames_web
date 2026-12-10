@@ -47,6 +47,9 @@ class PersistentBoardGameRepository implements BoardGameRepository {
     if (q.publisherId != null) {
       rows = rows.where((g) => g.publisherId == q.publisherId).toList();
     }
+    if (q.designerId != null) {
+      rows = rows.where((g) => g.designerIds.contains(q.designerId)).toList();
+    }
     if (q.yearFrom != null) {
       rows = rows.where((g) => g.year >= q.yearFrom!).toList();
     }
